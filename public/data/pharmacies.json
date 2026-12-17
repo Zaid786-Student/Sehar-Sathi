@@ -1,0 +1,112 @@
+[
+  {
+    "id": "PHM-LKO-001",
+    "name": "Jan Aushadhi Kendra — KGMU Campus",
+    "type": "Jan Aushadhi Kendra (Government)",
+    "city": "Lucknow",
+    "address": "King George's Medical University Campus, Chowk, Lucknow",
+    "lat": 26.8709,
+    "lng": 80.9145,
+    "phone": "1800-180-8080",
+    "notes": "Government-run generic medicine store — same PMBJP price list nationwide."
+  },
+  {
+    "id": "PHM-LKO-002",
+    "name": "Private pharmacy chains (Apollo Pharmacy / MedPlus / Wellness Forever)",
+    "type": "Private Pharmacy Chain",
+    "city": "Lucknow",
+    "address": "Multiple branches across Lucknow — search on Google Maps for the one nearest you",
+    "lat": 26.8467,
+    "lng": 80.9462,
+    "mapsSearchQuery": "pharmacy near Lucknow",
+    "notes": "Branded/market-price medicines; useful when a generic isn't in stock at a Jan Aushadhi Kendra."
+  },
+  {
+    "id": "PHM-KNP-001",
+    "name": "Jan Aushadhi Kendra — GSVM Medical College Campus",
+    "type": "Jan Aushadhi Kendra (Government)",
+    "city": "Kanpur",
+    "address": "GSVM Medical College Campus, Kanpur",
+    "lat": 26.4826,
+    "lng": 80.3260,
+    "phone": "1800-180-8080",
+    "notes": "Government-run generic medicine store — same PMBJP price list nationwide."
+  },
+  {
+    "id": "PHM-KNP-002",
+    "name": "Private pharmacy chains (Apollo Pharmacy / MedPlus)",
+    "type": "Private Pharmacy Chain",
+    "city": "Kanpur",
+    "address": "Multiple branches across Kanpur — search on Google Maps for the one nearest you",
+    "lat": 26.4499,
+    "lng": 80.3319,
+    "mapsSearchQuery": "pharmacy near Kanpur",
+    "notes": "Branded/market-price medicines; useful when a generic isn't in stock at a Jan Aushadhi Kendra."
+  },
+  {
+    "id": "PHM-DEL-001",
+    "name": "Jan Aushadhi Kendra — Safdarjung Hospital Campus",
+    "type": "Jan Aushadhi Kendra (Government)",
+    "city": "Delhi",
+    "address": "Safdarjung Hospital Campus, Ansari Nagar East, New Delhi",
+    "lat": 28.5683,
+    "lng": 77.2064,
+    "phone": "1800-180-8080",
+    "notes": "Government-run generic medicine store — same PMBJP price list nationwide."
+  },
+  {
+    "id": "PHM-DEL-002",
+    "name": "Private pharmacy chains (Apollo Pharmacy / MedPlus / Wellness Forever)",
+    "type": "Private Pharmacy Chain",
+    "city": "Delhi",
+    "address": "Multiple branches across Delhi — search on Google Maps for the one nearest you",
+    "lat": 28.6139,
+    "lng": 77.2090,
+    "mapsSearchQuery": "pharmacy near Delhi",
+    "notes": "Branded/market-price medicines; useful when a generic isn't in stock at a Jan Aushadhi Kendra."
+  },
+  {
+    "id": "PHM-VNS-001",
+    "name": "Jan Aushadhi Kendra — Sir Sunderlal Hospital, BHU Campus",
+    "type": "Jan Aushadhi Kendra (Government)",
+    "city": "Varanasi",
+    "address": "Institute of Medical Sciences, Banaras Hindu University, Varanasi",
+    "lat": 25.2645,
+    "lng": 82.9915,
+    "phone": "1800-180-8080",
+    "notes": "Government-run generic medicine store — same PMBJP price list nationwide."
+  },
+  {
+    "id": "PHM-VNS-002",
+    "name": "Private pharmacy chains (Apollo Pharmacy / MedPlus)",
+    "type": "Private Pharmacy Chain",
+    "city": "Varanasi",
+    "address": "Multiple branches across Varanasi — search on Google Maps for the one nearest you",
+    "lat": 25.3176,
+    "lng": 82.9739,
+    "mapsSearchQuery": "pharmacy near Varanasi",
+    "notes": "Branded/market-price medicines; useful when a generic isn't in stock at a Jan Aushadhi Kendra."
+  },
+  {
+    "id": "PHM-PRG-001",
+    "name": "Jan Aushadhi Kendra — SRN Hospital Campus",
+    "type": "Jan Aushadhi Kendra (Government)",
+    "city": "Prayagraj",
+    "address": "Motilal Nehru Medical College Campus, Colonelganj, Prayagraj",
+    "lat": 25.4477,
+    "lng": 81.8434,
+    "phone": "1800-180-8080",
+    "notes": "Government-run generic medicine store — same PMBJP price list nationwide."
+  },
+  {
+    "id": "PHM-PRG-002",
+    "name": "Private pharmacy chains (Apollo Pharmacy / MedPlus)",
+    "type": "Private Pharmacy Chain",
+    "city": "Prayagraj",
+    "address": "Multiple branches across Prayagraj — search on Google Maps for the one nearest you",
+    "lat": 25.4358,
+    "lng": 81.8463,
+    "mapsSearchQuery": "pharmacy near Prayagraj",
+    "notes": "Branded/market-price medicines; useful when a generic isn't in stock at a Jan Aushadhi Kendra."
+  }
+]

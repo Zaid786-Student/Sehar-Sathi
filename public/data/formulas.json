@@ -1,0 +1,95 @@
+{
+  "_readme": "Generic-formula index used by js/genericCompare.js. Each formula lists several brands (different companies) with the SAME salt + strength. 'mrp' is an INDICATIVE strip price in rupees from typical Indian market listings - it changes by city, batch and seller, so the UI always labels it approximate and links to the live pages. Update this file to add brands/prices; medId links to data/medicines.json for the Jan Aushadhi price.",
+  "formulas": [
+    {
+      "id": "F-PARA-500", "medId": "MED-001", "name": "Paracetamol 500mg", "salts": ["paracetamol"], "strength": [500], "form": "tablet",
+      "brands": [
+        { "name": "Crocin 500", "company": "Haleon (GSK)", "packQty": 15, "mrp": 21 },
+        { "name": "Calpol 500", "company": "GSK", "packQty": 15, "mrp": 16 },
+        { "name": "Dolo 500", "company": "Micro Labs", "packQty": 15, "mrp": 17 },
+        { "name": "Paracip 500", "company": "Cipla", "packQty": 10, "mrp": 13 }
+      ]
+    },
+    {
+      "id": "F-PARA-650", "medId": null, "name": "Paracetamol 650mg", "salts": ["paracetamol"], "strength": [650], "form": "tablet",
+      "brands": [
+        { "name": "Dolo 650", "company": "Micro Labs", "packQty": 15, "mrp": 34 },
+        { "name": "Crocin 650", "company": "Haleon (GSK)", "packQty": 15, "mrp": 33 },
+        { "name": "Calpol 650", "company": "GSK", "packQty": 15, "mrp": 31 },
+        { "name": "Pacimol 650", "company": "Ipca", "packQty": 15, "mrp": 30 }
+      ]
+    },
+    {
+      "id": "F-PANTO-40", "medId": "MED-002", "name": "Pantoprazole 40mg", "salts": ["pantoprazole"], "strength": [40], "form": "tablet",
+      "brands": [
+        { "name": "Pantop 40", "company": "Aristo", "packQty": 10, "mrp": 108 },
+        { "name": "Pan 40", "company": "Alkem", "packQty": 15, "mrp": 170 },
+        { "name": "Pantocid 40", "company": "Sun Pharma", "packQty": 10, "mrp": 125 },
+        { "name": "Pantodac 40", "company": "Zydus", "packQty": 15, "mrp": 180 }
+      ]
+    },
+    {
+      "id": "F-DSR", "medId": "MED-003", "name": "Domperidone 30mg + Pantoprazole 40mg (SR)", "salts": ["domperidone", "pantoprazole"], "strength": [30, 40], "form": "capsule/tablet SR",
+      "brands": [
+        { "name": "Pantocid DSR", "company": "Sun Pharma", "packQty": 10, "mrp": 175 },
+        { "name": "Pan-D", "company": "Alkem", "packQty": 15, "mrp": 255 },
+        { "name": "Pantop-D", "company": "Aristo", "packQty": 10, "mrp": 160 },
+        { "name": "Pantodac-DSR", "company": "Zydus", "packQty": 10, "mrp": 165 }
+      ]
+    },
+    {
+      "id": "F-AMOXCLAV", "medId": "MED-004", "name": "Amoxicillin 500mg + Clavulanic Acid 125mg", "salts": ["amoxicillin", "clavulanic"], "strength": [500, 125], "form": "tablet",
+      "brands": [
+        { "name": "Augmentin 625", "company": "GSK", "packQty": 6, "mrp": 180 },
+        { "name": "Clavam 625", "company": "Alkem", "packQty": 6, "mrp": 165 }
+      ]
+    },
+    {
+      "id": "F-ATORVA-10", "medId": "MED-005", "name": "Atorvastatin 10mg", "salts": ["atorvastatin"], "strength": [10], "form": "tablet",
+      "brands": [
+        { "name": "Atorva 10", "company": "Zydus", "packQty": 15, "mrp": 105 },
+        { "name": "Atorlip 10", "company": "Cipla", "packQty": 15, "mrp": 95 },
+        { "name": "Tonact 10", "company": "Lupin", "packQty": 15, "mrp": 90 },
+        { "name": "Lipitor 10", "company": "Pfizer", "packQty": 15, "mrp": 175 }
+      ]
+    },
+    {
+      "id": "F-TELMI-40", "medId": "MED-006", "name": "Telmisartan 40mg", "salts": ["telmisartan"], "strength": [40], "form": "tablet",
+      "brands": [
+        { "name": "Telma 40", "company": "Glenmark", "packQty": 15, "mrp": 190 },
+        { "name": "Telsartan 40", "company": "Dr. Reddy's", "packQty": 15, "mrp": 160 },
+        { "name": "Telmikind 40", "company": "Mankind", "packQty": 15, "mrp": 120 }
+      ]
+    },
+    {
+      "id": "F-CIPRO-500", "medId": "MED-007", "name": "Ciprofloxacin 500mg", "salts": ["ciprofloxacin"], "strength": [500], "form": "tablet",
+      "brands": [
+        { "name": "Ciplox 500", "company": "Cipla", "packQty": 10, "mrp": 80 },
+        { "name": "Cifran 500", "company": "Sun Pharma", "packQty": 10, "mrp": 90 }
+      ]
+    },
+    {
+      "id": "F-CETI-10", "medId": "MED-008", "name": "Cetirizine 10mg", "salts": ["cetirizine"], "strength": [10], "form": "tablet",
+      "brands": [
+        { "name": "Okacet", "company": "Cipla", "packQty": 10, "mrp": 25 },
+        { "name": "Alerid", "company": "Cipla", "packQty": 10, "mrp": 32 },
+        { "name": "Cetzine", "company": "GSK", "packQty": 10, "mrp": 35 },
+        { "name": "Zyrtec", "company": "GSK / UCB", "packQty": 10, "mrp": 55 }
+      ]
+    },
+    {
+      "id": "F-DICLO-SR", "medId": "MED-009", "name": "Diclofenac SR 100mg", "salts": ["diclofenac"], "strength": [100], "form": "tablet SR",
+      "brands": [
+        { "name": "Voveran SR 100", "company": "Novartis", "packQty": 10, "mrp": 95 }
+      ]
+    }
+  ],
+  "sellers": [
+    { "id": "1mg", "name": "Tata 1mg", "url": "https://www.1mg.com/search/all?name={q}" },
+    { "id": "pharmeasy", "name": "PharmEasy", "url": "https://pharmeasy.in/search/all?name={q}" },
+    { "id": "netmeds", "name": "Netmeds", "url": "https://www.netmeds.com/catalogsearch/result?q={q}" },
+    { "id": "apollo", "name": "Apollo Pharmacy", "url": "https://www.apollopharmacy.in/search-medicines/{q}" },
+    { "id": "truemeds", "name": "Truemeds", "url": "https://www.truemeds.in/search/{q}" }
+  ],
+  "janAushadhi": { "name": "Jan Aushadhi (PMBJP)", "url": "https://janaushadhi.gov.in/ProductList.aspx", "storeFinder": "https://janaushadhi.gov.in/KendraDetails.aspx" }
+}

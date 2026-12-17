@@ -1,0 +1,492 @@
+[
+  {
+    "id": "LKO-001",
+    "name": "Dr. Ram Manohar Lohia Institute of Medical Sciences",
+    "city": "Lucknow",
+    "address": "Vibhuti Khand, Gomti Nagar, Lucknow",
+    "lat": 26.8698,
+    "lng": 81.0017,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "General Medicine",
+      "General Surgery",
+      "Nephrology",
+      "Emergency & Trauma",
+      "Ophthalmology"
+    ],
+    "phone": "0522-2950600",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "sitePin": true,
+    "snapshotId": "HOSP9G69982"
+  },
+  {
+    "id": "LKO-002",
+    "name": "King George's Medical University",
+    "city": "Lucknow",
+    "address": "Chowk, Lucknow",
+    "lat": 26.8670236,
+    "lng": 80.9154604,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "Neurology",
+      "Oncology",
+      "Orthopedics",
+      "General Surgery",
+      "Emergency & Trauma",
+      "Gynecology & Obstetrics",
+      "Ophthalmology"
+    ],
+    "phone": "0522-2257450",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "snapshotId": "HOSP9G27344",
+    "sitePin": true
+  },
+  {
+    "id": "LKO-003",
+    "name": "Sanjay Gandhi Post Graduate Institute of Medical Sciences",
+    "city": "Lucknow",
+    "address": "Raebareli Road, Lucknow",
+    "lat": 26.7464155,
+    "lng": 80.9360624,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "Nephrology",
+      "Oncology",
+      "Neurology",
+      "Urology",
+      "Ophthalmology"
+    ],
+    "phone": "0522-2668700",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "snapshotId": "HOSP9G52164",
+    "sitePin": true
+  },
+  {
+    "id": "LKO-004",
+    "name": "Balrampur Hospital",
+    "city": "Lucknow",
+    "address": "Golaganj, Lucknow",
+    "lat": 26.8568042,
+    "lng": 80.9265762,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "Orthopedics",
+      "Pediatrics",
+      "Gynecology & Obstetrics",
+      "Emergency & Trauma",
+      "Ophthalmology"
+    ],
+    "phone": "0522-2622708",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "sitePin": true,
+    "snapshotId": "HOSP9G03708"
+  },
+  {
+    "id": "LKO-005",
+    "name": "Civil Hospital Lucknow",
+    "city": "Lucknow",
+    "address": "Hazratganj, Lucknow",
+    "lat": 26.844668,
+    "lng": 80.948981,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "ENT",
+      "Ophthalmology",
+      "Dermatology"
+    ],
+    "phone": "0522-2622027",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "sitePin": true,
+    "snapshotId": "HOSP9G02781"
+  },
+  {
+    "id": "LKO-006",
+    "name": "Charak Hospital & Research Centre",
+    "city": "Lucknow",
+    "address": "Hardoi Road, Dubagga, Lucknow",
+    "lat": 26.87257,
+    "lng": 80.87131,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "Orthopedics",
+      "General Surgery",
+      "Gynecology & Obstetrics",
+      "Ophthalmology"
+    ],
+    "phone": "0522-4004000",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "sitePin": true,
+    "snapshotId": "HOSP9P01680"
+  },
+  {
+    "id": "LKO-007",
+    "name": "Apollomedics Super Speciality Hospital",
+    "city": "Lucknow",
+    "address": "Sector A, LDA Colony, Kanpur Road, Lucknow",
+    "lat": 26.7981769,
+    "lng": 80.9015504,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "Neurology",
+      "Nephrology",
+      "Oncology",
+      "Orthopedics",
+      "Urology",
+      "Ophthalmology"
+    ],
+    "phone": "0522-4000000",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "sitePin": true,
+    "snapshotId": "HOSP9P114813"
+  },
+  {
+    "id": "LKO-008",
+    "name": "Vivekananda Polyclinic & Institute of Medical Sciences",
+    "city": "Lucknow",
+    "address": "Vivekanand Puram, Lucknow",
+    "lat": 26.875,
+    "lng": 80.943,
+    "type": "Private (Trust)",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynecology & Obstetrics",
+      "ENT",
+      "Dermatology",
+      "Ophthalmology"
+    ],
+    "phone": "0522-2483414",
+    "pmjayDesk": "Ask reception for the Ayushman desk",
+    "sitePin": true,
+    "snapshotId": "HOSP9P147652"
+  },
+  {
+    "id": "KNP-001",
+    "name": "GSVM Medical College & Associated Hospitals",
+    "city": "Kanpur",
+    "address": "Swaroop Nagar, Kanpur",
+    "lat": 26.4826,
+    "lng": 80.326,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics",
+      "Emergency & Trauma",
+      "Neurology"
+    ],
+    "phone": "0512-2530127",
+    "pmjayDesk": "Aarogya Mitra Desk, Main OPD Gate"
+  },
+  {
+    "id": "KNP-002",
+    "name": "Ursula Horsman Memorial District Hospital",
+    "city": "Kanpur",
+    "address": "Mall Road, Kanpur",
+    "lat": 26.468,
+    "lng": 80.34,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynecology & Obstetrics",
+      "General Surgery"
+    ],
+    "phone": "0512-2531249",
+    "pmjayDesk": "Aarogya Mitra Desk, Reception"
+  },
+  {
+    "id": "KNP-003",
+    "name": "Regency Hospital",
+    "city": "Kanpur",
+    "address": "A-2, Sarvodaya Nagar, Kanpur",
+    "lat": 26.475,
+    "lng": 80.352,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "Nephrology",
+      "Oncology",
+      "Neurology",
+      "Orthopedics",
+      "Urology"
+    ],
+    "phone": "0512-3987000",
+    "pmjayDesk": "Aarogya Mitra Desk, Ground Floor Lobby"
+  },
+  {
+    "id": "KNP-004",
+    "name": "Lala Lajpat Rai Hospital (Hallett)",
+    "city": "Kanpur",
+    "address": "Motijheel, Kanpur",
+    "lat": 26.459,
+    "lng": 80.323,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "Gynecology & Obstetrics",
+      "Pediatrics",
+      "Ophthalmology",
+      "ENT"
+    ],
+    "phone": "0512-2531417",
+    "pmjayDesk": "Aarogya Mitra Desk, OPD Block"
+  },
+  {
+    "id": "KNP-005",
+    "name": "Saraswati Kripa Hospital",
+    "city": "Kanpur",
+    "address": "Kidwai Nagar, Kanpur",
+    "lat": 26.437,
+    "lng": 80.339,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics",
+      "Dermatology"
+    ],
+    "phone": "0512-2601122",
+    "pmjayDesk": "Aarogya Mitra Desk, Reception"
+  },
+  {
+    "id": "KNP-006",
+    "name": "Rani Vidyavati Memorial VidyaSagar Hospital",
+    "city": "Kanpur",
+    "address": "Kalyanpur, Kanpur",
+    "lat": 26.506,
+    "lng": 80.265,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "Pediatrics",
+      "Emergency & Trauma",
+      "General Surgery"
+    ],
+    "phone": "0512-2570083",
+    "pmjayDesk": "Aarogya Mitra Desk, Main Entrance"
+  },
+  {
+    "id": "KNP-007",
+    "name": "Kanpur Cardiology & Cancer Institute",
+    "city": "Kanpur",
+    "address": "Civil Lines, Kanpur",
+    "lat": 26.464,
+    "lng": 80.348,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "Oncology"
+    ],
+    "phone": "0512-2304040",
+    "pmjayDesk": "Aarogya Mitra Desk, Reception Desk 2"
+  },
+  {
+    "id": "KNP-008",
+    "name": "Kanpur Mental Health & Psychiatry Centre",
+    "city": "Kanpur",
+    "address": "Tilak Nagar, Kanpur",
+    "lat": 26.472,
+    "lng": 80.312,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Psychiatry",
+      "General Medicine"
+    ],
+    "phone": "0512-2540099",
+    "pmjayDesk": "Aarogya Mitra Desk, OPD"
+  },
+  {
+    "id": "DEL-001",
+    "name": "Safdarjung Hospital",
+    "city": "Delhi",
+    "address": "Ansari Nagar East, Near AIIMS Metro Station, Ring Road, New Delhi",
+    "lat": 28.5683,
+    "lng": 77.2064,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics",
+      "Gynecology & Obstetrics",
+      "Pediatrics",
+      "Emergency & Trauma"
+    ],
+    "phone": "011-26165032",
+    "pmjayDesk": "Aarogya Mitra Desk, Main OPD Block"
+  },
+  {
+    "id": "DEL-002",
+    "name": "Dr. Ram Manohar Lohia Hospital",
+    "city": "Delhi",
+    "address": "Baba Kharak Singh Marg, Near Connaught Place, New Delhi",
+    "lat": 28.6259,
+    "lng": 77.2065,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "General Medicine",
+      "General Surgery",
+      "Nephrology",
+      "Emergency & Trauma"
+    ],
+    "phone": "011-23404350",
+    "pmjayDesk": "Aarogya Mitra Desk, Ground Floor, OPD"
+  },
+  {
+    "id": "DEL-003",
+    "name": "Lok Nayak Hospital",
+    "city": "Delhi",
+    "address": "Jawaharlal Nehru Marg, Near ITO, New Delhi",
+    "lat": 28.6396,
+    "lng": 77.241,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics",
+      "Pediatrics",
+      "Emergency & Trauma"
+    ],
+    "phone": "011-23239271",
+    "pmjayDesk": "Aarogya Mitra Desk, Main Entrance"
+  },
+  {
+    "id": "VNS-001",
+    "name": "Sir Sunderlal Hospital (BHU)",
+    "city": "Varanasi",
+    "address": "Institute of Medical Sciences, Banaras Hindu University, Varanasi",
+    "lat": 25.2645,
+    "lng": 82.9915,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics",
+      "Gynecology & Obstetrics",
+      "Pediatrics"
+    ],
+    "phone": "0542-2369545",
+    "pmjayDesk": "Aarogya Mitra Desk, Main OPD, IMS-BHU"
+  },
+  {
+    "id": "VNS-002",
+    "name": "Trauma Centre, IMS-BHU",
+    "city": "Varanasi",
+    "address": "Institute of Medical Sciences, Banaras Hindu University, Varanasi",
+    "lat": 25.2652,
+    "lng": 82.992,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Emergency & Trauma",
+      "Orthopedics",
+      "General Surgery",
+      "Neurology"
+    ],
+    "phone": "0542-2369545",
+    "pmjayDesk": "Aarogya Mitra Desk, Trauma Centre Reception"
+  },
+  {
+    "id": "VNS-003",
+    "name": "Care Hospital",
+    "city": "Varanasi",
+    "address": "Bhikharipur, BHU Road (DLW Road), Varanasi",
+    "lat": 25.2831,
+    "lng": 82.9772,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics"
+    ],
+    "phone": "6388903585",
+    "pmjayDesk": "Aarogya Mitra Desk, Reception"
+  },
+  {
+    "id": "PRG-001",
+    "name": "Swaroop Rani Nehru (SRN) Hospital",
+    "city": "Prayagraj",
+    "address": "Motilal Nehru Medical College Campus, Colonelganj, Prayagraj",
+    "lat": 25.4477,
+    "lng": 81.8434,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics",
+      "Gynecology & Obstetrics",
+      "Pediatrics",
+      "Emergency & Trauma"
+    ],
+    "phone": "0532-2257022",
+    "pmjayDesk": "Aarogya Mitra Desk, Main OPD Block"
+  },
+  {
+    "id": "PRG-002",
+    "name": "Moti Lal Nehru Divisional Hospital (Kalwant Hospital)",
+    "city": "Prayagraj",
+    "address": "13 Dr. Katju Road, Prayagraj",
+    "lat": 25.4497,
+    "lng": 81.8397,
+    "type": "Government",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "General Medicine",
+      "General Surgery",
+      "Orthopedics",
+      "Pediatrics",
+      "Gynecology & Obstetrics"
+    ],
+    "phone": "9839615121",
+    "pmjayDesk": "Aarogya Mitra Desk, Reception"
+  },
+  {
+    "id": "PRG-003",
+    "name": "Prayag Heart Care Centre",
+    "city": "Prayagraj",
+    "address": "Chintamani Road, Darbhanga Colony, Prayagraj",
+    "lat": 25.462,
+    "lng": 81.858,
+    "type": "Private",
+    "pmjayEmpanelled": true,
+    "specialties": [
+      "Cardiology",
+      "Pediatrics",
+      "General Medicine"
+    ],
+    "phone": "9335744793",
+    "pmjayDesk": "Aarogya Mitra Desk, Reception"
+  }
+]

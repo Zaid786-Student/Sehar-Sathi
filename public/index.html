@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehatSaathi — Get Started</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="icon" type="image/png" href="img/favicon.png">
+</head>
+<body data-step="intake"><div style="padding:8px;text-align:center;background:#e3f6f0;color:#164e43;font:14px system-ui">Demo · Use fictional data. AI text, translations and scans go to Groq. Maps use location services.</div>
+
+<main class="wrap home">
+  <section class="hero-home">
+    <div class="hero-copy">
+      <span class="hero-pill">🇮🇳 Free &middot; Private &middot; Hindi &amp; English</span>
+      <h1>Let's prepare your <span class="hl">Ayushman Card</span> visit</h1>
+      <p class="lede">Hospitals, documents and a visit plan &mdash; in about two minutes.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-glow"></div>
+      <img src="img/logo-t.png" alt="SehatSaathi" class="art-logo">
+      <span class="chip c1">🏥 Hospitals near you</span>
+      <span class="chip c2">💊 Medicine prices</span>
+      <span class="chip c3">✅ Documents ready</span>
+    </div>
+  </section>
+
+  <form class="card" id="intake-form" novalidate>
+
+    <div class="f-row">
+      <label for="user-name"><i class="f-ico">👤</i> Your name</label>
+      <input type="text" id="user-name" name="userName" placeholder="e.g. Ramesh Kumar" autocomplete="name" maxlength="60">
+      <p class="error-text" id="user-name-error">Please enter your name.</p>
+    </div>
+
+    <div class="f-row">
+      <label for="location"><i class="f-ico">📍</i> Your location</label>
+      <div class="location-row">
+        <div class="loc-field">
+          <input type="text" id="location" name="location" placeholder="Search your area, street or landmark" autocomplete="off"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="loc-list">
+          <ul class="loc-list" id="loc-list" role="listbox" hidden></ul>
+        </div>
+        <button type="button" class="btn-locate" id="loc-search-btn">Search</button>
+        <button type="button" class="btn-locate" id="locate-btn">Use my location</button>
+      </div>
+      <p class="hint" id="locate-status" style="margin:6px 0 0;"></p>
+      <p class="error-text" id="location-error">Please search your location and tap the correct result in the list, or tap "Use my location".</p>
+    </div>
+
+    <div class="f-row">
+      <label for="care-need"><i class="f-ico">🩺</i> What do you need care for?</label>
+      <div class="loc-field care-field">
+        <input type="text" id="care-need" name="careNeed" placeholder="Start typing, e.g. fever, pneumonia, eye checkup" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="care-list">
+        <ul class="loc-list" id="care-list" role="listbox" hidden></ul>
+      </div>
+      <div class="quick-chips" id="care-chips">
+        <button type="button" class="qchip" data-need="Fever">🤒 Fever</button>
+        <button type="button" class="qchip" data-need="Chest pain">❤️ Chest pain</button>
+        <button type="button" class="qchip" data-need="Pregnancy checkup">🤰 Pregnancy</button>
+        <button type="button" class="qchip" data-need="Eye checkup">👁️ Eye checkup</button>
+        <button type="button" class="qchip" data-need="Broken arm">🦴 Broken bone</button>
+        <button type="button" class="qchip" data-need="Child vaccination">🧒 Child vaccine</button>
+      </div>
+      <p class="error-text" id="care-need-error">Please tell us what care you need.</p>
+    </div>
+
+    <div class="visit-grid">
+      <div class="vg">
+        <span class="vg-t">💳 Ayushman Card</span>
+        <div class="pill-group" id="ecard-group">
+          <label class="pill"><input type="radio" name="hasEcard" id="ecard-yes" value="yes" checked> Yes</label>
+          <label class="pill"><input type="radio" name="hasEcard" id="ecard-no" value="no"> Not yet</label>
+        </div>
+      </div>
+      <div class="vg">
+        <span class="vg-t">✉️ Referral letter</span>
+        <div class="pill-group" id="referral-group">
+          <label class="pill"><input type="radio" name="hasReferral" id="referral-yes" value="yes"> Yes</label>
+          <label class="pill"><input type="radio" name="hasReferral" id="referral-no" value="no" checked> No</label>
+        </div>
+      </div>
+      <div class="vg">
+        <span class="vg-t">🔁 Visit</span>
+        <div class="pill-group" id="visit-group">
+          <label class="pill"><input type="radio" name="visitType" id="visit-first" value="first" checked> First visit</label>
+          <label class="pill"><input type="radio" name="visitType" id="visit-followup" value="followup"> Follow-up visit</label>
+        </div>
+      </div>
+    </div>
+
+    <p class="ecard-hint" id="ecard-hint" hidden>No problem. After this step we will show you how to check if you are eligible and how to get the card.</p>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary btn-go">Show my plan &rarr;</button>
+    </div>
+  </form>
+</main>
+
+<footer class="disclaimer">
+  <div class="disclaimer-inner">
+    <strong>🔒 Your data stays on your phone. This tool helps you prepare for an Ayushman Card visit.</strong> It does not diagnose, process claims, or decide eligibility.
+  </div>
+</footer>
+
+<script src="js/storage.js"></script>
+<script src="js/specialtyMapper.js"></script>
+<script src="js/careSuggest.js"></script>
+<script src="js/geocode.js"></script>
+<script>
+  // Mark the default-checked pills as selected on load, then...
+  document.querySelectorAll(".pill-group input[type=radio]:checked").forEach(r => {
+    r.closest("label.pill").classList.add("selected");
+  });
+
+  // ...toggle a "selected" class on the pill label whenever its radio changes,
+  // so the CSS can style the chosen pill without relying on :has().
+  const ecardHint = document.getElementById("ecard-hint");
+  document.querySelectorAll('input[name="hasEcard"]').forEach(r => r.addEventListener("change", () => { ecardHint.hidden = form.hasEcard.value !== "no"; }));
+  document.querySelectorAll(".pill-group").forEach(group => {
+    group.querySelectorAll("input[type=radio]").forEach(radio => {
+      radio.addEventListener("change", () => {
+        group.querySelectorAll("label.pill").forEach(l => l.classList.remove("selected"));
+        radio.closest("label.pill").classList.add("selected");
+      });
+    });
+  });
+
+  const form = document.getElementById("intake-form");
+  const locateBtn = document.getElementById("locate-btn");
+  let liveCoords = null;   // {lat, lng, accuracyM} read from the device's GPS
+  let liveInfo = null;     // {label, city} from reverse geocoding the GPS position
+  const locInput = document.getElementById("location");
+  const locStatus = document.getElementById("locate-status");
+  const LOC_ERR_DEFAULT = "Please search your location and tap the correct result in the list, or tap \"Use my location\".";
+  const LOC_ERR_PICK = "You only typed the location. Please press \"Search\" and pick the right place from the list.";
+
+  function resetLive() {
+    liveCoords = null; liveInfo = null;
+    locStatus.textContent = ""; locateBtn.textContent = "Use my location";
+  }
+  // If the person edits the box after using GPS, stop using the old GPS position.
+  locInput.addEventListener("input", () => { if (locInput.value !== "Current location") resetLive(); });
+  locInput.addEventListener("input", () => document.getElementById("location-error").classList.remove("show"));
+  document.getElementById("user-name").addEventListener("input", () => document.getElementById("user-name-error").classList.remove("show"));
+
+  /* ---------- Location: search, then PICK a result (typed text is never used as the location) ---------- */
+  const locList = document.getElementById("loc-list");
+  const locSearchBtn = document.getElementById("loc-search-btn");
+  let picked = null;            // the result the person chose: {lat, lng, label, full, city, precision, source}
+  let suggestItems = [], activeIdx = -1, suggestToken = 0, suggestTimer = null;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PRECISION_TAG = { exact: "Exact spot", area: "Area centre", city: "Whole city" };
+  const PRECISION_NOTE = {
+    city: "City-level point — distances will be measured from the middle of the city. Search your area, street or a landmark for an exact spot.",
+    area: "This is the centre of the area. Search your street or a nearby landmark for a more exact point."
+  };
+
+  function setListOpen(open) {
+    locList.hidden = !open;
+    locInput.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) { activeIdx = -1; locInput.removeAttribute("aria-activedescendant"); }
+  }
+  function listMessage(html) { suggestItems = []; locList.innerHTML = '<li class="loc-msg" role="presentation">' + html + '</li>'; setListOpen(true); }
+  function highlight(i) {
+    activeIdx = i;
+    locList.querySelectorAll(".loc-opt").forEach((li, n) => {
+      li.classList.toggle("active", n === i); li.setAttribute("aria-selected", n === i ? "true" : "false");
+      if (n === i) { locInput.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); }
+    });
+  }
+  function renderSuggestions(items) {
+    suggestItems = items;
+    locList.innerHTML = items.map((it, i) => `
+      <li class="loc-opt" role="option" id="loc-opt-${i}" data-i="${i}" aria-selected="false">
+        <span class="loc-pin" aria-hidden="true">📍</span>
+        <span class="loc-txt"><b translate="no">${esc(it.name)}</b><small translate="no">${esc(it.sub)}</small></span>
+        <span class="loc-tag loc-${it.precision}">${PRECISION_TAG[it.precision]}</span>
+      </li>`).join("");
+    setListOpen(true);
+  }
+
+  async function runSuggest(explicit) {
+    clearTimeout(suggestTimer);
+    const q = locInput.value.trim();
+    if (picked || liveCoords || q === "Current location") return;
+    const myToken = ++suggestToken;
+    if (!explicit && q.length < 3) { setListOpen(false); return; }
+    if (!suggestItems.length) listMessage("Searching…");
+    const res = await searchPlaceSuggestions(q, { explicit });
+    if (myToken !== suggestToken || picked) return;                       // a newer search / a pick replaced this one
+    if (!res.ok) {
+      if (res.reason === "network") listMessage('Couldn\'t reach the map search (no internet?). Check your connection and press "Search" again, or tap "Use my location".');
+      else if (explicit) listMessage(res.reason === "short" ? 'Type at least 3 letters, then press "Search".' : esc(res.message));
+      else setListOpen(false);
+      return;
+    }
+    if (!res.items.length) {
+      const sug = suggestCity(q);
+      listMessage('No matching place found. Try the area plus the city, for example "Sector 62, Noida".' + (sug ? ' Did you mean <b translate="no">' + esc(sug) + '</b>?' : ""));
+      return;
+    }
+    renderSuggestions(res.items);
+  }
+
+  function showPicked() {
+    const url = "https://www.google.com/maps/search/?api=1&query=" + picked.lat + "," + picked.lng;
+    const note = PRECISION_NOTE[picked.precision];
+    locStatus.innerHTML = '📍 Selected: <b translate="no">' + esc(picked.full) + '</b> · <a href="' + url + '" target="_blank" rel="noopener">check on map ↗</a>' +
+      (note ? '<br><span class="loc-note">' + esc(note) + '</span>' : "");
+  }
+  function pick(i) {
+    const it = suggestItems[i]; if (!it) return;
+    resetLive();                                   // an earlier GPS fix no longer applies
+    picked = it;
+    locInput.value = it.label; locInput.classList.add("picked");
+    setListOpen(false);
+    document.getElementById("location-error").classList.remove("show");
+    showPicked();
+  }
+  const quick=document.createElement('button');
+  quick.type='button';quick.className='btn btn-secondary';quick.textContent='Use Lucknow city centre';
+  quick.onclick=()=>{const c=CITY_CENTRES.find(v=>v.name==='Lucknow');suggestItems=[{...c,label:'Lucknow',city:'Lucknow',full:'Lucknow city centre (approximate)',precision:'city'}];pick(0)};
+  locStatus.after(quick);
+  function clearPicked() { picked = null; locInput.classList.remove("picked"); }
+
+  locInput.addEventListener("input", () => {
+    if (picked) { clearPicked(); locStatus.textContent = ""; }              // edited after picking: pick again
+    clearTimeout(suggestTimer);
+    if (locInput.value === "Current location") { setListOpen(false); return; }
+    suggestTimer = setTimeout(() => runSuggest(false), 500);
+  });
+  locInput.addEventListener("keydown", e => {
+    const open = !locList.hidden && suggestItems.length;
+    if (e.key === "ArrowDown" && open) { e.preventDefault(); highlight((activeIdx + 1) % suggestItems.length); }
+    else if (e.key === "ArrowUp" && open) { e.preventDefault(); highlight((activeIdx - 1 + suggestItems.length) % suggestItems.length); }
+    else if (e.key === "Escape") setListOpen(false);
+    else if (e.key === "Enter") {
+      if (open && activeIdx >= 0) { e.preventDefault(); pick(activeIdx); }
+      else if (!picked && !liveCoords) { e.preventDefault(); runSuggest(true); }   // Enter = search, not submit
+    }
+  });
+  locInput.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== locInput) setListOpen(false); }, 200));
+  locInput.addEventListener("focus", () => { if (suggestItems.length && !picked && !liveCoords) setListOpen(true); });
+  locList.addEventListener("mousedown", e => e.preventDefault());            // keep focus in the box while clicking a result
+  locList.addEventListener("click", e => { const li = e.target.closest(".loc-opt"); if (li) pick(+li.dataset.i); });
+  locSearchBtn.addEventListener("click", () => { locInput.focus(); runSuggest(true); });
+  document.addEventListener("click", e => { if (!e.target.closest(".loc-field") && e.target !== locSearchBtn) setListOpen(false); });
+
+  function accText(m) { return m < 1000 ? "about " + Math.round(m) + " m" : "about " + (m / 1000).toFixed(1) + " km"; }
+
+  locateBtn.addEventListener("click", async () => {
+    if (!navigator.geolocation) {
+      alert("Location access isn't available on this device/browser. Please type your area and city instead.");
+      return;
+    }
+    locateBtn.disabled = true;
+    locateBtn.textContent = "Locating…";
+    locStatus.textContent = "Asking your device for its exact position…";
+    try {
+      const pos = await getDevicePosition();
+      liveCoords = pos;
+      clearPicked(); setListOpen(false);
+      locInput.value = "Current location";
+      locateBtn.textContent = "Location set ✓";
+      locStatus.textContent = "📍 Position found (accuracy " + accText(pos.accuracyM) + "). Finding the area name…";
+      liveInfo = await reverseGeocode(pos.lat, pos.lng);   // null if the lookup fails; GPS still works
+      locStatus.textContent = "📍 " + (liveInfo ? liveInfo.label : pos.lat.toFixed(4) + ", " + pos.lng.toFixed(4)) +
+        " (accuracy " + accText(pos.accuracyM) + ")" +
+        (pos.accuracyM > 3000 ? " — only approximate (common on laptops); type your area for better distances." : "");
+    } catch (err) {
+      resetLive();
+      alert("Couldn't get your location (" + geoReason(err) + "). Please type your area and city instead.");
+    }
+    locateBtn.disabled = false;
+  });
+
+  /* ---------- Care need: suggestions while typing (same idea as the location list; free text is still allowed) ---------- */
+  const careInput = document.getElementById("care-need"), careList = document.getElementById("care-list");
+  let careItems = [], careActive = -1;
+  function setCareOpen(open) {
+    careList.hidden = !open;
+    careInput.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) { careActive = -1; careInput.removeAttribute("aria-activedescendant"); }
+  }
+  function careHighlight(i) {
+    careActive = i;
+    careList.querySelectorAll(".loc-opt").forEach((li, n) => {
+      li.classList.toggle("active", n === i); li.setAttribute("aria-selected", n === i ? "true" : "false");
+      if (n === i) { careInput.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); }
+    });
+  }
+  function renderCare() {
+    const q = careInput.value.trim();
+    careItems = (window.suggestCareNeeds && q.length >= 2) ? suggestCareNeeds(q, 7) : [];
+    if (careItems.length) {
+      careList.innerHTML = careItems.map((it, i) => `
+        <li class="loc-opt" role="option" id="care-opt-${i}" data-i="${i}" aria-selected="false">
+          <span class="loc-pin" aria-hidden="true">${it.icon}</span>
+          <span class="loc-txt"><b translate="no">${esc(it.name)}</b>${it.hint ? '<small translate="no">' + esc(it.hint) + '</small>' : ""}</span>
+          <span class="loc-tag care-tag" translate="no">${esc(it.dept)}</span>
+        </li>`).join("");
+      setCareOpen(true);
+    } else if (q.length >= 3) {
+      careList.innerHTML = '<li class="loc-msg" role="presentation">Not in our quick list &mdash; no problem. Keep typing it your way and press <b>Show my plan</b>; we will check it online.</li>';
+      setCareOpen(true);
+    } else setCareOpen(false);
+  }
+  function careClearError() { document.getElementById("care-need-error").classList.remove("show"); }
+  function pickCare(i) {
+    const it = careItems[i]; if (!it) return;
+    careInput.value = it.name; careInput.classList.add("picked");
+    setCareOpen(false); careClearError();
+  }
+  careInput.addEventListener("input", () => { careInput.classList.remove("picked"); careClearError(); renderCare(); });
+  careInput.addEventListener("keydown", e => {
+    const open = !careList.hidden && careItems.length;
+    if (e.key === "ArrowDown" && open) { e.preventDefault(); careHighlight((careActive + 1) % careItems.length); }
+    else if (e.key === "ArrowUp" && open) { e.preventDefault(); careHighlight((careActive - 1 + careItems.length) % careItems.length); }
+    else if (e.key === "Escape") setCareOpen(false);
+    else if (e.key === "Enter" && open && careActive >= 0) { e.preventDefault(); pickCare(careActive); }   // Enter on a highlighted suggestion picks it; otherwise it submits as before
+  });
+  careInput.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== careInput) setCareOpen(false); }, 200));
+  careInput.addEventListener("focus", () => { if (careInput.value.trim().length >= 2 && !careInput.classList.contains("picked")) renderCare(); });
+  careList.addEventListener("mousedown", e => e.preventDefault());             // keep focus in the box while clicking a suggestion
+  careList.addEventListener("click", e => { const li = e.target.closest(".loc-opt"); if (li) pickCare(+li.dataset.i); });
+  document.getElementById("care-chips").addEventListener("click", e => {
+    const b = e.target.closest(".qchip"); if (!b) return;
+    careInput.value = b.dataset.need; careInput.classList.add("picked"); setCareOpen(false); careClearError();
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".care-field")) setCareOpen(false); });
+
+  /* ---------- Care-need validation: random text must not silently become "General Medicine" ---------- */
+  const CARE_ERR_DEFAULT = "Please tell us what care you need.";
+  const CARE_ERR_INVALID = "Please enter a valid health problem or treatment, for example: fever, chest pain, broken arm, eye checkup.";
+  const CARE_DEPARTMENTS = ["Cardiology", "Orthopedics", "Pediatrics", "Gynecology & Obstetrics", "ENT", "Ophthalmology", "Nephrology", "Urology",
+    "Oncology", "Neurology", "Dermatology", "Psychiatry", "General Surgery", "Emergency & Trauma", "General Medicine"];
+
+  /** Quick local check for obvious junk (no AI, no network). Returns an error message or null. */
+  function careTextProblem(text) {
+    const letters = (text.match(/[A-Za-z\u0900-\u097F]/g) || []).length;
+    if (letters < 3) return CARE_ERR_INVALID;                                  // "12", "??", "a"
+    if (/(.)\1{3,}/.test(text)) return CARE_ERR_INVALID;                       // "aaaaaa"
+    const words = text.toLowerCase().match(/[a-z]{3,}/g) || [];
+    if (words.length && !/[\u0900-\u097F]/.test(text) && words.every(w => !/[aeiouy]/.test(w))) return CARE_ERR_INVALID;   // "xzqpw"
+    return null;
+  }
+
+  /** Is this really a health need? Known words pass at once; anything else is checked with a Groq web search
+      (spelling mistakes, rarer conditions, Hindi/Hinglish). It counts as a health need when trusted health sites
+      return pages that name it together with symptom / treatment / disease words. The department is then read
+      from those pages. Without a working search, unknown text is NOT accepted. */
+  const HEALTH_SITES = ["mayoclinic.org", "nhs.uk", "who.int", "medlineplus.gov", "clevelandclinic.org", "healthline.com", "webmd.com",
+    "medicalnewstoday.com", "1mg.com", "practo.com", "apollo247.com", "nhp.gov.in", "aiims.edu", "icmr.gov.in"];
+  const HEALTH_WORDS = /symptom|treatment|disease|disorder|condition|infection|syndrome|injury|therapy|diagnos|surgery|pain|fracture|cancer|medicine|doctor|patient|cure/i;
+  async function checkCareNeed(text) {
+    if (mapCareNeedToSpecialty(text).matched) return { ok: true };
+    if (!window.groqSearch || !window.groqHasKey || !groqHasKey()) {
+      return { ok: false, message: CARE_ERR_INVALID + " (We couldn't recognise it, and the web check isn't set up: configure Groq on the server.)" };
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const words = text.toLowerCase().match(/[a-z\u0900-\u097F]{4,}/g) || [];
+      const relevant = list => list.filter(x => {
+        const blob = (x.title + " " + x.snippet).toLowerCase();
+        return HEALTH_WORDS.test(blob) && words.some(w => blob.includes(w));
+      });
+      const purpose = "Decide whether this text names a health problem, symptom, injury, disease, condition, test or treatment";
+      // 1) trusted health sites first, 2) if that is thin or fails, the open web (a rarer disease or a misspelling may not be on those sites)
+      const first = await groqSearch(text + " symptoms causes treatment", { include_domains: HEALTH_SITES, signal: controller.signal, purpose });
+      let good = first.ok ? relevant(first.results) : [];
+      let lastFail = first.ok ? null : first;
+      if (good.length < 2) {
+        const open = await groqSearch(text + " disease symptoms treatment", { signal: controller.signal, purpose });
+        if (open.ok) good = good.concat(relevant(open.results)); else lastFail = lastFail || open;
+      }
+      if (good.length >= 2) {
+        const dept = mapCareNeedToSpecialty(good.map(x => x.title + " " + x.snippet).join(" "));
+        rememberCareSpecialty(text, dept.matched && CARE_DEPARTMENTS.includes(dept.specialty) ? dept.specialty : "General Medicine");
+        return { ok: true };
+      }
+      if (lastFail && !good.length) return { ok: false, message: CARE_ERR_INVALID + " (We couldn't check it online: " + searchErrorText(lastFail) + ")" };
+      return { ok: false, message: CARE_ERR_INVALID };
+    } catch (err) {
+      return { ok: false, message: CARE_ERR_INVALID + " (We couldn't check it right now.)" };
+    } finally { clearTimeout(timer); }
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const userName = document.getElementById("user-name").value.trim().replace(/\s+/g, " ");
+    const nameErrEl = document.getElementById("user-name-error");
+    const location = locInput.value.trim();
+    const careNeed = document.getElementById("care-need").value.trim();
+    const locErrEl = document.getElementById("location-error");
+    let valid = true;
+
+    nameErrEl.classList.remove("show");
+    if (userName.length < 2 || !/\p{L}/u.test(userName) || /[<>{}\[\]\\\/@#$%^*=+|~`]|\d{3,}/.test(userName)) {
+      nameErrEl.classList.add("show"); valid = false;
+    }
+
+    locErrEl.textContent = LOC_ERR_DEFAULT;
+    locErrEl.classList.remove("show");
+    const careErrEl = document.getElementById("care-need-error");
+    careErrEl.textContent = CARE_ERR_DEFAULT;
+    careErrEl.classList.remove("show");
+
+    if (!location) { locErrEl.classList.add("show"); valid = false; }
+    else if (!liveCoords && !picked) {
+      // Typed text alone is never used as the location: it has to be picked from the search results.
+      locErrEl.textContent = LOC_ERR_PICK; locErrEl.classList.add("show"); valid = false;
+      runSuggest(true);                                   // show the matching places right away
+    }
+    if (!careNeed) { careErrEl.classList.add("show"); valid = false; }
+    else {
+      const careProblem = careTextProblem(careNeed);
+      if (careProblem) { careErrEl.textContent = careProblem; careErrEl.classList.add("show"); valid = false; }
+    }
+    if (!valid) return;
+
+    // Known health words pass at once; anything else is checked (AI). Invalid text stops here: no redirect.
+    {
+      const btn = form.querySelector("button[type=submit]");
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = "Checking your health need…";
+      const careCheck = await checkCareNeed(careNeed);
+      btn.disabled = false; btn.textContent = label;
+      if (!careCheck.ok) { careErrEl.textContent = careCheck.message; careErrEl.classList.add("show"); return; }
+    }
+
+    // The point distances are measured from is exactly what the person chose:
+    // 1) GPS from "Use my location"  - the device's position.
+    // 2) A place picked from the search results - that place's own coordinates (never a guess from typed text).
+    const submitBtn = form.querySelector("button[type=submit]");
+    let coords = null, coordsSource = null, resolvedAddress = null, city = null, accuracyM = null, locationPrecision = null;
+
+    if (liveCoords) {
+      coords = { lat: liveCoords.lat, lng: liveCoords.lng };
+      coordsSource = "device";
+      accuracyM = liveCoords.accuracyM;
+      resolvedAddress = liveInfo ? liveInfo.label : null;
+      city = liveInfo ? liveInfo.city : null;
+    } else {
+      coords = { lat: picked.lat, lng: picked.lng };
+      coordsSource = "selected";
+      locationPrecision = picked.precision;
+      resolvedAddress = picked.full;
+      city = picked.city;
+      if (!city) {                                         // name the city from the picked point (best effort)
+        const originalLabel = submitBtn.textContent;
+        submitBtn.disabled = true; submitBtn.textContent = "Finding your area…";
+        try { const info = await reverseGeocode(picked.lat, picked.lng); if (info) city = info.city; } catch (err) {}
+        submitBtn.disabled = false; submitBtn.textContent = originalLabel;
+      }
+    }
+
+    const profile = {
+      selectedHospitalName:null,selectedHospitalId:null,selectedDetails:null, userName,
+      location,
+      city,
+      coords,
+      coordsSource,
+      locationPrecision,
+      resolvedAddress,
+      accuracyM,
+      careNeed,
+      hasEcard: form.hasEcard.value === "yes",
+      hasReferral: form.hasReferral.value === "yes",
+      visitType: form.visitType.value
+    };
+
+    Storage.clearChecklistState();   // a new plan always starts with every document unticked
+    Storage.saveProfile(profile);
+    Storage.clearActivity();
+    Storage.logActivity("plan", "Started a new plan" + (userName ? " for " + userName : "") + ": " + careNeed + (city ? " (" + city + ")" : ""));
+    // Flag so the dashboard knows to show the "AI is analyzing…" intro on next load.
+    sessionStorage.setItem("pmjay_show_analysis_intro", "1");
+    window.location.href = "dashboard.html";
+  });
+</script>
+<script src="js/config.js"></script>
+<script src="js/groqClient.js"></script>
+<script src="js/groqSearch.js"></script>
+<script src="js/hindi.js"></script>
+</body>
+</html>

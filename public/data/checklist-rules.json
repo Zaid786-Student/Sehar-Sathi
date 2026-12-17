@@ -1,0 +1,85 @@
+{
+  "alwaysInclude": [
+    {
+      "id": "base-aadhaar",
+      "item": "Aadhaar card (original + one photocopy)",
+      "note": "Used to verify your identity at the Ayushman Card desk."
+    },
+    {
+      "id": "base-phone",
+      "item": "A working mobile phone",
+      "note": "Needed for OTP verification during registration."
+    },
+    {
+      "id": "base-passport-photo",
+      "item": "One recent passport-size photograph",
+      "note": "Some hospitals ask for this at OPD registration."
+    }
+  ],
+  "conditionalRules": [
+    {
+      "id": "has-ecard",
+      "when": {
+        "hasEcard": true
+      },
+      "item": "Ayushman Card (physical card or the app QR code)",
+      "note": "Your primary proof of Ayushman Card entitlement — carry the physical card or the app."
+    },
+    {
+      "id": "no-ecard",
+      "when": {
+        "hasEcard": false
+      },
+      "item": "Ration card or other eligibility proof (family ID, SECC letter, or State health scheme card)",
+      "note": "Without an e-card, the Aarogya Mitra will need this to verify your entitlement on the spot."
+    },
+    {
+      "id": "no-ecard-kyc",
+      "when": {
+        "hasEcard": false
+      },
+      "item": "Mobile number linked to your Aadhaar (for the OTP)",
+      "note": "Needed to check your eligibility and to make the Ayushman Card online, at a CSC or at the hospital desk."
+    },
+    {
+      "id": "has-referral",
+      "when": {
+        "hasReferral": true
+      },
+      "item": "Referral letter from your first point of care",
+      "note": "Hand this to the Ayushman Card desk before OPD registration."
+    },
+    {
+      "id": "followup-visit",
+      "when": {
+        "visitType": "followup"
+      },
+      "item": "Previous prescriptions, discharge summary and test reports",
+      "note": "Carry everything from your last visit so the doctor has full history."
+    },
+    {
+      "id": "followup-old-card",
+      "when": {
+        "visitType": "followup"
+      },
+      "item": "Your existing hospital ID / case-file card, if one was issued",
+      "note": "Speeds up re-registration at the desk."
+    },
+    {
+      "id": "first-visit",
+      "when": {
+        "visitType": "first"
+      },
+      "item": "Any address proof (voter ID, electricity bill, or bank passbook)",
+      "note": "Occasionally requested alongside Aadhaar for first-time registration."
+    },
+    {
+      "id": "first-visit-previous-reports",
+      "when": {
+        "visitType": "first"
+      },
+      "item": "Previous medical reports, prescriptions or test results (if you have any)",
+      "note": "Optional but helpful — even on a first visit, any earlier reports let the doctor understand your history faster."
+    }
+  ]
+}

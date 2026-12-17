@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — SehatSaathi</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="guide.css"></head>
+<body data-step="dashboard"><div style="padding:8px;text-align:center;background:#e3f6f0;color:#164e43;font:14px system-ui">Demo · Use fictional data. AI text, translations and scans go to Groq. Maps use location services.</div>
+
+<div class="ai-loading-overlay" id="ai-loading-overlay">
+  <div class="ai-loading-box">
+    <div class="spinner"></div>
+    <h2>Analyzing your details…</h2>
+    <p>Matching your specialty, ranking hospitals and building your document checklist.</p>
+  </div>
+</div>
+
+<div class="dash-shell">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img class="logo" src="img/logo.png" alt="SehatSaathi">
+      <span class="sr-only">SehatSaathi</span>
+    </a>
+
+    <ul class="sidebar-nav" id="sidebar-nav">
+      <li class="active" data-tab="overview">
+        <button type="button"><span class="icon">&#10022;</span> AI Suggestions</button>
+      </li>
+      <li data-tab="hospitals">
+        <button type="button"><span class="icon">&#127973;</span> Hospitals</button>
+      </li>
+      <li data-tab="checklist">
+        <button type="button"><span class="icon">&#9745;</span> My Hospital</button>
+      </li>
+
+
+
+
+
+
+      <li data-tab="medicines">
+        <button type="button"><span class="icon">&#128138;</span> Prescription</button>
+      </li>
+      <li data-tab="getcard" id="nav-getcard">
+        <button type="button"><span class="icon">&#129706;</span> No card? Get one</button>
+      </li>
+      <li data-tab="report">
+        <button type="button"><span class="icon">&#128196;</span> My Report</button>
+      </li>
+      <li class="divider"></li>
+      <li data-tab="ai-assistant">
+        <button type="button"><span class="icon">&#129302;</span> AI Assistant</button>
+      </li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <a href="index.html">&larr; Edit intake / Start over</a>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+
+    <div class="dash-topbar">
+      <div>
+        <h1 style="font-family:var(--serif); font-size:24px; margin:0;">Your Ayushman Card dashboard</h1>
+        <div class="profile-chip-row" id="profile-chip-row"></div>
+      </div>
+    </div>
+
+    <!-- ===================== OVERVIEW / AI SUGGESTIONS ===================== -->
+    <section class="tab-panel active" id="tab-overview">
+      <div id="urgent-slot"></div>
+      <div class="hero" id="hero"><p class="hero-k">Analyzing your answers…</p></div>
+      <div class="stat-row" id="stat-row"></div>
+      <h2 class="sec-title">Best hospitals for you</h2>
+      <details class="about why-basis"><summary>How are these chosen?</summary>
+        <p>Not just the nearest. Each hospital gets a score = its distance in km, minus bonuses: <b>2 km</b> if it is listed on the Ayushman Card list, and <b>6 km</b> (verified) or <b>3 km</b> (not verified) if it matches the department for your problem. The lowest score is suggested first. Every card below shows exactly which of these applied. The <b>Hospitals</b> tab lists all hospitals strictly nearest first.</p></details>
+      <div id="insight-hospital-list"></div>
+      <div id="gap-card"></div>
+      <div class="actions">
+        <button class="btn btn-primary js-goto" data-tab="hospitals">All hospitals &rarr;</button>
+        <button class="btn btn-secondary js-goto" data-tab="checklist">My Hospital &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ===================== HOSPITALS ===================== -->
+    <section class="tab-panel" id="tab-hospitals">
+      <details class="card"><summary>How reliable are these results?</summary><p>Distances start at the selected pin. City and area searches use an approximate centre. Use my location to refresh GPS. OSRM estimates driving distance to a nearby road. If unavailable we show straight-line distance. Google Maps may use a different road or entrance.</p><p>PM-JAY badges use the saved list from 9 October 2026, not live approval. Check the facility ID below each match and <a target="_blank" rel="noopener" href="https://hospitals.pmjay.gov.in/">confirm on the official portal</a>. AI web mentions are not confirmation. Indoor routes are simulations.</p></details>
+      <div class="page-head" style="padding-top:0;">
+        <h1 style="font-size:24px;">Hospitals near you</h1>
+        <p class="lede" id="hospitals-summary-line"></p>
+<div id="site-picker" hidden><label for="site-select">Lucknow · 3D hospital guides</label> <select id="site-select"></select> <button id="site-open" class="btn btn-primary" type="button">Choose hospital</button><p>Choosing a different hospital resets your document ticks. Indoor routes are simulations.</p></div>
+      </div>
+      <div id="hosp-origin-bar" style="margin-bottom:12px;"></div>
+      <div id="hosp-map" style="height:320px;border-radius:12px;margin-bottom:14px;display:none;"></div>
+      <div id="hospitals-list"></div>
+    </section>
+
+    <!-- ===================== CHECKLIST ===================== -->
+    <section class="tab-panel" id="tab-checklist">
+      <div class="page-head" style="padding-top:0;">
+<h1 id="hospital-name">My Hospital</h1>
+        <p class="lede" id="checklist-summary-line">Tick each document as you pack it.</p>
+      </div>
+<div id="hospital-bar" class="actions no-print"></div>
+<div translate="no" id="campus-root" class="no-print"></div>
+<h2 id="documents" style="margin:24px 0 12px">Document checklist</h2>
+      <div class="card visit-card" id="visit-card">
+        <div class="visit-ico">&#9200;</div>
+        <div class="visit-body">
+          <label for="visit-time" class="visit-label">When are you going to the hospital?</label>
+          <div class="visit-row no-print">
+            <input type="datetime-local" id="visit-time" aria-label="Hospital visit date and time">
+            <button type="button" class="btn btn-primary" id="visit-save">Save time</button>
+          </div>
+          <p id="visit-status" class="visit-status"></p>
+        </div>
+      </div>
+      <div class="card check-card">
+        <div class="check-head">
+          <div id="check-ring"></div>
+          <div><p class="checklist-progress" id="checklist-progress-line"></p><p class="mini">The alarm rings at your visit time if any document is still unticked.</p></div>
+        </div>
+        <div id="checklist-container"></div>
+      </div>
+      <div class="actions no-print">
+        <button class="btn btn-secondary" id="print-btn">&#128424; Print list</button>
+      </div>
+<div class="handoff no-print"><small>AFTER YOUR CONSULTATION</small>
+<h2>Got your prescription?</h2><p>Take a moment to check what the doctor wrote. You can listen to the text, find the lab or pharmacy, and compare medicine names here.</p>
+<button class="btn btn-primary js-goto" data-tab="medicines">Open Prescription →</button></div>
+    </section>
+
+    <!-- ===================== FINAL REPORT ===================== -->
+    <section class="tab-panel" id="tab-report">
+      <div class="page-head no-print" style="padding-top:0;">
+        <h1 style="font-size:24px;">My final report</h1>
+        <p class="lede">Everything you did in SehatSaathi, in one place. Print it or save it as a PDF to carry to the hospital.</p>
+      </div>
+      <div class="actions no-print" style="margin:0 0 14px;">
+        <button class="btn btn-primary" id="report-print" type="button">&#128424; Print / Save as PDF</button>
+        <button class="btn btn-secondary" id="report-refresh" type="button">&#8635; Refresh</button>
+      </div>
+      <div id="report-body"></div>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <!-- ===================== MEDICINES ===================== -->
+    <section class="tab-panel" id="tab-medicines">
+      <div class="page-head" style="padding-top:0;">
+<h1>Prescription</h1>
+<p class="lede">Read your prescription, find a service or compare medicines.</p>
+      </div>
+<div translate="no" id="reader-root"></div><h2>Medicine search &amp; price comparison</h2>
+      <div class="card">
+        <form class="ask-form" id="med-search-form">
+          <input type="text" id="med-search-input" placeholder="Type a medicine name, e.g. Crocin or Paracetamol…" autocomplete="off">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+        <div class="actions no-print" style="margin-top:10px;">
+          <button class="btn btn-secondary" id="scan-btn" type="button">📷 Scan medicine pack</button>
+          <label class="btn btn-secondary" for="scan-file">🖼 Upload pack photo</label>
+          <input type="file" id="scan-file" accept="image/*" class="hidden">
+        </div>
+
+        <div id="scanner-panel" class="scanner-panel hidden">
+          <video id="scanner-video" playsinline autoplay muted></video>
+          <canvas id="scanner-canvas" class="hidden"></canvas>
+          <p class="scanner-status" id="scanner-status">Point the camera at the medicine pack, strip or prescription, then capture.</p>
+          <div class="actions no-print">
+            <button class="btn btn-primary" id="scanner-capture-btn" type="button">Capture &amp; analyse with AI</button>
+            <button class="btn btn-secondary" id="scanner-cancel-btn" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="rx-card">
+<div hidden>        <h3 style="margin-top:0; font-family:var(--serif); font-size:16px;" data-i18n="rx_title">Read my prescription</h3>
+        <p class="lede" style="margin-bottom:12px;" >Upload a prescription photo — AI reads it and compares prices below.</p>
+        <div class="actions no-print">
+          <label class="btn btn-secondary" for="rx-file" data-i18n="rx_pick">📄 Choose prescription photo</label>
+          <input type="file" id="rx-file" accept="image/*" capture="environment" class="hidden">
+        </div>
+        <p class="scanner-status" id="rx-status"></p>
+        <textarea id="rx-text" rows="5" style="width:100%; margin-top:8px;" data-i18n-ph="rx_ph" placeholder="Prescription text will appear here — you can edit it."></textarea>
+        <div class="actions no-print" style="margin-top:8px;">
+          <button class="btn btn-primary" id="rx-speak" type="button" data-i18n="rx_speak">🔊 Read aloud</button>
+          <button class="btn btn-secondary" id="rx-stop" type="button" data-i18n="rx_stop">Stop</button>
+        </div></div>
+        <h4 style="margin:16px 0 6px;" data-i18n="rx_cmp_title">Check what the store gave you</h4>
+        <textarea id="rx-store" rows="3" style="width:100%;" data-i18n-ph="rx_store_ph" placeholder="Medicine names the store gave you, one per line"></textarea>
+        <div class="actions no-print" style="margin-top:8px;"><button class="btn btn-primary" id="rx-compare" type="button" data-i18n="rx_cmp">Compare names</button></div>
+        <div id="rx-result"></div>
+        <p class="lede" style="font-size:12px;" data-i18n="rx_warn">This only compares medicine names. It does not check dosage or replace your doctor or pharmacist.</p>
+      </div>
+
+      <div id="med-results"></div>
+
+      <div class="card">
+        <h3 style="margin-top:0; font-family:var(--serif); font-size:16px;">&#128205; Pharmacies near you</h3>
+        <p class="lede" style="margin-bottom:14px;" id="pharmacy-summary-line"></p>
+        <div id="pharmacy-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================== NO AYUSHMAN CARD ===================== -->
+    <section class="tab-panel" id="tab-getcard">
+      <div class="page-head" style="padding-top:0;">
+        <h1 style="font-size:24px;">No Ayushman Card? You still have options</h1>
+        <p class="lede">Check if you can get one, how to get it, and what to do until you have it.</p>
+      </div>
+
+      <div class="card gc-help" id="gc-help">
+        <h3 class="gc-h">Which one describes you?</h3>
+        <div class="gc-choices" role="group" aria-label="Which one describes you?">
+          <button type="button" class="gc-choice" data-gc="senior">🧓 I am 70 or older</button>
+          <button type="button" class="gc-choice" data-gc="poor">🏠 I have a ration card / low income</button>
+          <button type="button" class="gc-choice" data-gc="govt">💼 I work for the government or am in ESIC</button>
+          <button type="button" class="gc-choice" data-gc="unsure">❓ I don't know</button>
+        </div>
+        <div class="gc-answer" id="gc-answer" hidden></div>
+      </div>
+
+      <h2 class="sec-title">Get your card in 3 steps</h2>
+      <div class="timeline">
+        <div class="tl-step"><div class="tl-ico">🔎</div><div class="tl-body"><span class="tl-n">Step 1</span><h3>Check if you are eligible</h3><p>Search by your name, mobile number or ration card number on the official site. Or call the free helpline.</p>
+          <div class="gc-links"><a class="btn btn-primary" href="https://mera.pmjay.gov.in/search/login" target="_blank" rel="noopener">Check eligibility (official)</a><a class="btn btn-secondary" href="tel:14555">&#128222; Call 14555</a></div></div></div>
+        <div class="tl-step"><div class="tl-ico">🪪</div><div class="tl-body"><span class="tl-n">Step 2</span><h3>Make the card</h3><p>If you are eligible, make it yourself with Aadhaar OTP, or get help at a Common Service Centre (CSC) or at a hospital's Ayushman desk.</p>
+          <div class="gc-links"><a class="btn btn-secondary" href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener">Make / download card (official)</a><a class="btn btn-secondary" href="https://findmycsc.nic.in/" target="_blank" rel="noopener">Find a CSC near me</a><button type="button" class="btn btn-secondary js-goto" data-tab="hospitals">Hospitals near me</button></div></div></div>
+        <div class="tl-step"><div class="tl-ico">✅</div><div class="tl-body"><span class="tl-n">Step 3</span><h3>Carry it to the hospital</h3><p>Keep the card (or the app) with your Aadhaar. Then follow your document checklist.</p>
+          <div class="gc-links"><button type="button" class="btn btn-secondary js-goto" data-tab="checklist">My document checklist</button></div></div></div>
+      </div>
+
+      <div class="card">
+        <h3 class="gc-h">What to keep ready</h3>
+        <ul class="gc-list">
+          <li>Aadhaar card of the person (and of family members, if they are added)</li>
+          <li>The mobile number linked to your Aadhaar, for the OTP</li>
+          <li>Ration card or other family ID, if you have one</li>
+          <li>A passport-size photo (some centres ask for it)</li>
+        </ul>
+      </div>
+
+      <div class="card gc-now">
+        <h3 class="gc-h">Need treatment right now, before you get the card?</h3>
+        <ul class="gc-list">
+          <li>In an emergency, go to the nearest hospital's emergency department or call 108. Do not wait for the card.</li>
+          <li>Go to the hospital's Ayushman (Aarogya Mitra) desk and ask them to check if you are eligible. Carry your Aadhaar and ration card.</li>
+          <li>Ask them where the card can be made quickly, and whether they can help you do it there.</li>
+          <li>Keep every prescription and bill. Your document checklist already lists what to carry without a card.</li>
+        </ul>
+        <div class="actions no-print">
+          <a class="btn btn-secondary" href="tel:108">&#128222; Emergency 108</a>
+          <button type="button" class="btn btn-secondary js-goto" data-tab="checklist">Documents without a card</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="gc-h">If you are not eligible, other help may exist</h3>
+        <ul class="gc-list">
+          <li>State health schemes: ask at your CSC, district hospital or health office. Many states run their own scheme.</li>
+          <li>CGHS or ESIC: for government employees, pensioners and eligible workers and their families.</li>
+          <li>Government hospitals: consultation and many tests cost much less.</li>
+          <li>Rashtriya Arogya Nidhi and the Chief Minister's relief fund: help for serious illness. Ask the hospital's medical social worker.</li>
+          <li>Cheaper medicines: Jan Aushadhi generic medicines cost far less than branded ones.</li>
+        </ul>
+        <div class="actions no-print">
+          <button type="button" class="btn btn-secondary js-goto" data-tab="medicines">Compare medicine prices</button>
+          <button type="button" class="btn btn-secondary" id="gc-ask-ai">Ask the AI Assistant</button>
+        </div>
+      </div>
+
+      <p class="lede" style="font-size:12px;">Rules and fees can change, and the final decision is made on the official portal. Confirm with the helpline 14555 (or 1800-111-565) or at your nearest CSC.</p>
+    </section>
+
+    <!-- ===================== AI ASSISTANT (Groq search) ===================== -->
+    <section class="tab-panel" id="tab-ai-assistant">
+      <div class="page-head" style="padding-top:0;">
+        <h1 style="font-size:24px;">AI Assistant</h1>
+        <p class="lede">Ask anything about preparing for your visit. No diagnosis or claim decisions.</p>
+      </div>
+      <div class="card">
+        <div class="chat-log" id="ai-chat-log"></div>
+        <form class="ask-form" id="ai-assistant-form">
+          <input type="text" id="ai-assistant-input" placeholder="Ask anything about your Ayushman Card visit…" autocomplete="off">
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="disclaimer" style="margin-top:20px; border-radius:var(--radius); border:1px solid var(--line);">
+      <div class="disclaimer-inner">
+        <strong>Guidance only</strong> — not medical advice, and no claim or eligibility decisions.
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/specialtyMapper.js"></script>
+<script src="js/geocode.js"></script>
+<script src="js/coordFix.js"></script>
+<script src="js/directions.js"></script>
+<script src="js/hospitalRanking.js"></script>
+<script src="js/checklistEngine.js"></script>
+<script src="js/medicineSearch.js"></script>
+<script src="js/placeImages.js"></script>
+<script src="js/genericCompare.js"></script>
+<script src="js/medicineAI.js"></script>
+<script src="js/pharmacyRanking.js"></script>
+<script src="js/aiInsights.js"></script>
+<script src="js/config.js"></script>
+<script src="js/groqClient.js"></script>
+<script src="js/groqSearch.js"></script>
+<script src="js/googleHospitals.js"></script>
+<script src="js/officialList.js"></script>
+<script src="js/aiAssistant.js"></script>
+<script src="js/pmjayCheck.js"></script>
+<!-- Loaded on demand only when the person opens the camera scanner (js/medicineScanner.js below) -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="js/medicineScanner.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="js/hospitalMap.js"></script>
+<script src="js/reminder.js"></script>
+
+<script src="js/i18n.js"></script>
+<script src="js/prescriptionReader.js"></script>
+<script>
+(function () {
+  let profile = Storage.getProfile();
+  let DATA = {};   // hospitals + rules, kept so the plan can be rebuilt when the location changes
+  if (!profile || !profile.careNeed) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  /* ---------- Sidebar tab switching ---------- */
+  const navItems = document.querySelectorAll("#sidebar-nav li[data-tab]");
+  /* "No card? Get one" is only for people WITHOUT an Ayushman Card.
+     If the user has a card, hide the sidebar item and never open that tab. */
+  function applyGetCardVisibility() {
+    const navGc = document.getElementById("nav-getcard");
+    const panelGc = document.getElementById("tab-getcard");
+    const hide = !!profile.hasEcard;
+    if (navGc) navGc.hidden = hide;
+    if (navGc) navGc.style.display = hide ? "none" : "";
+    if (panelGc && hide) { panelGc.classList.remove("active"); panelGc.hidden = true; }
+    if (panelGc && !hide) panelGc.hidden = false;
+  }
+  applyGetCardVisibility();
+
+  function showTab(tabName) {
+    if (tabName === "getcard" && profile.hasEcard) tabName = "overview";   // user already has a card
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    const panel = document.getElementById("tab-" + tabName);
+    if (panel) panel.classList.add("active");
+    navItems.forEach(li => li.classList.toggle("active", li.dataset.tab === tabName));
+    window.location.hash = tabName;
+    if(tabName==='checklist'){
+      const h=profile.selectedDetails;
+      document.getElementById('hospital-name').textContent=profile.selectedHospitalName||'My Hospital';
+      document.getElementById('checklist-summary-line').textContent=h?[h.address,h.city].filter(Boolean).join(' · ')||'Your selected hospital':'Choose a hospital to open the campus guide.';
+      document.getElementById('hospital-bar').innerHTML=(h?mapsButtonHtml(h):'')+'<button class="btn btn-secondary" id="change-site">'+(h?'Change hospital':'Choose hospital')+'</button><button class="btn btn-secondary" id="jump-list">Documents ↓</button>';
+      document.getElementById('change-site').onclick=()=>showTab('hospitals');
+      document.getElementById('jump-list').onclick=()=>document.querySelector('#documents').scrollIntoView({behavior:'smooth'});
+      window.openGuide?.(profile);
+    }
+    if(tabName!=='medicines') window.speechSynthesis?.cancel();
+    if (tabName === "report" && window.renderReport) window.renderReport();
+    // Every tab switch should open at the top of that tab (e.g. the first
+    // hospital in the shortlist), not wherever the previous tab happened
+    // to be scrolled to.
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }
+  navItems.forEach(li => {
+    li.querySelector("button").addEventListener("click", () => showTab(li.dataset.tab));
+  });
+  document.querySelectorAll(".js-goto").forEach(btn => {
+    btn.addEventListener("click", () => showTab(btn.dataset.tab));
+  });
+  const initialTab = (window.location.hash || "").replace("#", "");
+  const validTabs = ["overview", "hospitals", "checklist", "medicines", "getcard", "report", "ai-assistant"];
+  if (validTabs.includes(initialTab)) showTab(initialTab);
+
+  /* ---------- Where distances are being measured from ---------- */
+  function originLabel(p) {
+    const acc = p.accuracyM
+      ? ` (accuracy ${p.accuracyM < 1000 ? "about " + Math.round(p.accuracyM) + " m" : "about " + (p.accuracyM / 1000).toFixed(1) + " km"})`
+      : "";
+    if (p.coordsSource === "device") return "your saved GPS fix" + (p.resolvedAddress ? " — " + p.resolvedAddress : "") + acc;
+    if (p.coordsSource === "geocoded") return `"${p.location}"` + (p.resolvedAddress ? ` (${p.resolvedAddress})` : "");
+    if (p.coordsSource === "pinned") return "the spot you pinned on the map" + (p.resolvedAddress ? " — " + p.resolvedAddress : "");
+    if (p.coordsSource === "selected") return `the place you selected, "${p.location}"` + (p.resolvedAddress ? ` (${p.resolvedAddress})` : "") +
+      (p.locationPrecision === "city" ? " — a whole-city point, so distances are measured from the middle of the city. Drag the red pin on the map, or use your saved GPS fix, for an exact start" : p.locationPrecision === "area" ? " — the centre of that area. Drag the red pin on the map for a more exact start" : "");
+    if (p.coordsSource === "city-centre") return `the city centre of ${p.city} — you gave only a city name, so distances are measured from the centre. Use your saved GPS fix or type your area for exact distances`;
+    return `the centre of ${p.city || "the city"} — we couldn't pinpoint "${p.location}" exactly, so distances here are approximate`;
+  }
+
+  /** Text for the red pin's popup: exactly which place it stands for. */
+  function originPinLabel(p) {
+    const addr = p.resolvedAddress ? String(p.resolvedAddress).split(",").slice(0, 3).join(",") : "";
+    if (p.coordsSource === "device") return "Start point (your saved GPS fix)" + (addr ? " — " + addr : "");
+    if (p.coordsSource === "pinned") return "Start point (the spot you pinned)" + (addr ? " — " + addr : "");
+    if (p.coordsSource === "geocoded") return `Selected start: "${p.location}"` + (addr ? " — " + addr : "");
+    if (p.coordsSource === "selected") return `Selected start: "${p.location}"` + (addr ? " — " + addr : "");
+    if (p.coordsSource === "approx") return `Approximate area for "${p.location}" — exact place not on the map` + (addr ? " — " + addr : "");
+    return `Your starting point: ${p.city || "city"} centre`;
+  }
+
+  /** The person dragged the red pin: that spot becomes the point distances are measured from. */
+  async function pinMovedTo(lat, lng) {
+    let info = null;
+    try { info = await reverseGeocode(lat, lng); } catch (e) {}
+    Storage.saveProfile({
+      coords: { lat, lng }, coordsSource: "pinned", locationPrecision:"pin", accuracyM: null,
+      resolvedAddress: info ? info.label : null, city: (info && info.city) || profile.city || null,
+      location: info ? String(info.label).split(",")[0] : "Pinned location"
+    });
+    profile = Storage.getProfile();
+    await refreshLiveHospitals();
+    const insights = buildAiInsights(profile, DATA.hospitals, DATA.rulesData);
+    renderChips(); renderOverview(insights); renderHospitals(insights);
+    if (window.PMJAY_refreshPharmacies) PMJAY_refreshPharmacies();
+  }
+
+  /* ---------- "Measured from" bar + live location refresh (Hospitals tab) ---------- */
+  function renderOriginBar() {
+    const bar = document.getElementById("hosp-origin-bar");
+    if (!bar) return;
+    const lbl = profile.coordsSource === "device" ? "Last GPS fix" + (profile.accuracyM ? " (±"+Math.round(profile.accuracyM)+" m)" : "") : (profile.resolvedAddress ? String(profile.resolvedAddress).split(",").slice(0, 2).join(",") : (profile.city || profile.location));
+    bar.innerHTML = `<div class="origin-bar"><span>📍 From <b>${escapeHtml(lbl || "your area")}</b></span>
+      <button type="button" class="btn btn-secondary" id="hosp-locate-btn">Use my location</button><span class="hint" id="hosp-locate-status"></span></div>`;
+    document.getElementById("hosp-locate-btn").onclick = useCurrentLocation;
+  }
+
+  async function useCurrentLocation() {
+    const btn = document.getElementById("hosp-locate-btn"), st = document.getElementById("hosp-locate-status");
+    btn.disabled = true;
+    st.textContent = "Getting your exact position…";
+    try {
+      const pos = await getDevicePosition();
+      let info = null;
+      try { info = await reverseGeocode(pos.lat, pos.lng); } catch (e) {}
+      Storage.saveProfile({
+        coords: { lat: pos.lat, lng: pos.lng }, coordsSource: "device", locationPrecision:"device", accuracyM: pos.accuracyM,
+        resolvedAddress: info ? info.label : null, city: (info && info.city) || profile.city || null, location: "Current location"
+      });
+      profile = Storage.getProfile();
+      st.textContent = "Finding hospitals near you…";
+      await refreshLiveHospitals();
+      const insights = buildAiInsights(profile, DATA.hospitals, DATA.rulesData);
+      renderChips();
+      renderOverview(insights);
+      renderHospitals(insights);                       // also redraws the "measured from" bar and the map
+      if (window.PMJAY_refreshPharmacies) PMJAY_refreshPharmacies();
+    } catch (err) {
+      btn.disabled = false;
+      st.textContent = "Couldn't get your location (" + geoReason(err) + "). Allow location access in the browser, or go back and type your area.";
+    }
+  }
+
+  /* ---------- Out-of-coverage notice (nearest hospital is far away) ---------- */
+  function coverageBannerHtml(topHospital) {
+    const distText = topHospital.distanceKm < 1 ? `${Math.round(topHospital.distanceKm * 1000)} m` : `${Math.round(topHospital.distanceKm)} km`;
+    return `<div class="coverage-banner">📍 No Ayushman Card hospital is listed close to you. Nearest: <strong>${escapeHtml(topHospital.name)}</strong> (~${distText}).
+      Check <a href="https://pmjay.gov.in" target="_blank" rel="noopener">pmjay.gov.in</a> or call <a href="tel:14555">14555</a>.</div>`;
+  }
+
+  /* ---------- Profile chips ---------- */
+  function renderChips() {
+  const chipRow = document.getElementById("profile-chip-row");
+  chipRow.innerHTML = [
+    profile.userName ? `👤 ${escapeHtml(profile.userName)}` : null,
+    profile.city ? `📍 ${escapeHtml(profile.city)}` : null,
+    profile.careNeed ? `🩺 ${escapeHtml(profile.careNeed)}` : null,
+    `Ayushman Card: ${profile.hasEcard ? "Yes" : "Not yet"}`,
+    profile.selectedHospitalName ? `Hospital: ${escapeHtml(profile.selectedHospitalName)}` : null
+  ].filter(Boolean).map(t => `<span class="profile-chip">${t}</span>`).join("");
+  }
+  renderChips();
+
+  /* ---------- Live hospitals from Google Maps (merged with the curated Ayushman Card list) ---------- */
+  let refreshId=0;
+  async function refreshLiveHospitals() {
+    const token=++refreshId;
+    const mapped = mapCareNeedToSpecialty(profile.careNeed);
+    const origin = resolveOrigin(profile);
+    const local=DATA.curated.map(h=>({...h}));
+    const discovery=loadNearbyHospitals(origin,mapped.specialty,DATA.curated).catch(()=>null);
+    DATA.hospitals=local;
+    DATA.hospSource='curated';
+    DATA.hospNote=null;
+    const redraw=()=>{const ins=buildAiInsights(profile,local,DATA.rulesData);renderOverview(ins);renderHospitals(ins)};
+    redraw();
+    await attachRoadDistances(local,origin);
+    if(token!==refreshId)return;
+    redraw();
+    const result=await discovery;
+    if(!result)return;
+    if(token!==refreshId)return;
+    result.hospitals=result.hospitals.map(h=>({...h}));
+    await attachRoadDistances(result.hospitals, origin);   // real driving km, to saved pins
+    if(token!==refreshId)return;
+    DATA.hospitals = result.hospitals;
+    DATA.hospSource = result.source;
+    DATA.hospCached = result.cached;
+    DATA.hospNote = result.note;
+  }
+
+  let verifiedOnly = false;   // Hospitals tab filter
+
+  /* ---------- Load data once, then build everything ---------- */
+  Promise.all([
+    fetch("data/hospitals.json").then(r => r.json()),
+    fetch("data/checklist-rules.json").then(r => r.json()),
+    fetch("data/medicines.json").then(r => r.json()),
+    fetch("data/pharmacies.json").then(r => r.json()),
+    fetch("data/formulas.json").then(r => r.json()).catch(() => null),   // generic-formula brand index
+    loadOfficialList()   // official Ayushman Card list; resolves to null (app still works) if the file is missing
+  ]).then(async ([curated, rulesData, medicines, pharmacies, formulaData]) => {
+    annotateCuratedWithOfficial(curated);
+    const sites=curated.filter(v=>v.id.startsWith("LKO-"));
+    const pickSite=document.getElementById('site-select');
+    for(const h of sites)pickSite.add(new Option(h.name,h.id));
+    document.getElementById('site-picker').hidden=false;
+    document.getElementById('site-open').onclick=()=>selectHospital(pickSite.value,sites);
+    DATA = { curated, hospitals: curated, rulesData, hospSource: "curated", hospNote: null };
+    applyCoordFixes(curated);              // real coordinates looked up earlier (cached in this browser)
+    /* Show the local shortlist immediately, then refresh it in the background. */
+    const insights = buildAiInsights(profile, DATA.hospitals, rulesData);
+
+    renderOverview(insights);
+    renderHospitals(insights);
+    renderChecklist(insights.checklistItems);
+
+    initMedicines(medicines, pharmacies, formulaData);
+    initAiAssistant();
+
+    finishLoading();
+    refreshLiveHospitals().then(()=>{const fresh=buildAiInsights(profile, DATA.hospitals,DATA.rulesData);renderOverview(fresh);renderHospitals(fresh)}).catch(()=>{});
+
+  }).catch(err => {
+    console.error("Dashboard failed to load:", err);
+    document.getElementById("hero").innerHTML =
+      '<p class="hero-k">Couldn\'t load the data files. Please refresh the page.</p>';
+    finishLoading();
+  });
+
+  function finishLoading() {
+    const overlay = document.getElementById("ai-loading-overlay");
+    const showIntro = sessionStorage.getItem("pmjay_show_analysis_intro");
+    sessionStorage.removeItem("pmjay_show_analysis_intro");
+    const delay = showIntro ? 1100 : 150;
+    setTimeout(() => overlay.classList.add("hidden"), delay);
+  }
+
+  /* ---------- Final report ---------- */
+  const ACT_ICON = { plan: "🆕", hospital: "🏥", doc: "☑️", visit: "⏰", alarm: "🔔", medicine: "💊", ai: "🤖" };
+  window.renderReport = function () {
+    const el = document.getElementById("report-body"); if (!el) return;
+    const p = Storage.getProfile() || profile, st = Storage.getChecklistState() || {};
+    const act = Storage.getActivity();
+    const items = (LAST && LAST.checklistItems) || [];
+    const clean = t => String(t).replace(/\s*\(.*?\)/g, "");
+    const ticked = items.filter(i => st[i.id]), pending = items.filter(i => !st[i.id]);
+    const ranked = (LAST && LAST.ranked) || [];
+    const hosp = ranked.find(h => h.id === p.selectedHospitalId) || (p.selectedDetails && filterAndRankHospitals([p.selectedDetails], "", p)[0]) || null;
+    const vd = p.visitTime ? new Date(p.visitTime) : null;
+    const fmtD = d => d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    const dept = LAST && LAST.mapped ? LAST.mapped.specialty : "";
+    const where = p.resolvedAddress ? String(p.resolvedAddress).split(",").slice(0, 3).join(",") : (p.location || p.city || "");
+    const uniq = a => [...new Set(a)];
+    const meds = uniq(act.filter(a => a.type === "medicine").map(a => a.text.replace(/^[^:]+:\s*/, "")));
+    const qs = act.filter(a => a.type === "ai").map(a => a.text.replace(/^[^:]+:\s*/, ""));
+    const pct = items.length ? Math.round(ticked.length / items.length * 100) : 0;
+
+    el.innerHTML = `<article class="report">
+      <header class="report-head"><img src="img/logo.png" alt="SehatSaathi" class="report-logo">
+        <div><h2>Visit preparation report</h2>${p.userName ? `<p class="report-for">Prepared for <b>${escapeHtml(p.userName)}</b></p>` : ""}<p>Generated on ${escapeHtml(fmtD(new Date()))}</p></div></header>
+
+      <h3>1. Your details</h3>
+      <table class="report-tbl">
+        ${p.userName ? row("Name", escapeHtml(p.userName)) : ""}
+        ${row("Location", escapeHtml(where || "—"))}
+        ${row("Care needed", escapeHtml(p.careNeed || "—"))}
+        ${dept ? row("Department matched", escapeHtml(dept)) : ""}
+        ${row("Ayushman Card", p.hasEcard ? "Yes" : "Not yet")}
+        ${row("Referral letter", p.hasReferral ? "Yes" : "No")}
+        ${row("Visit type", p.visitType === "followup" ? "Follow-up visit" : "First visit")}
+      </table>
+
+      <h3>2. Hospital &amp; visit time</h3>
+      <table class="report-tbl">
+        ${row("Chosen hospital", escapeHtml(p.selectedHospitalName || "Not chosen yet"))}
+        ${hosp ? row("Address", escapeHtml(hosp.address || "—")) + row("Distance", escapeHtml(fmtDist(hosp))) + row("Ayushman Card status", hosp.pmjayStatus === "verified" ? "Matched saved PM-JAY directory · confirm current status" : "Not verified — confirm at the hospital") : ""}
+        ${row("Visit time", vd ? escapeHtml(fmtD(vd)) : "Not set")}
+      </table>
+
+      <h3>3. Documents (${ticked.length} of ${items.length} packed · ${pct}%)</h3>
+      <div class="report-bar"><i style="width:${pct}%"></i></div>
+      <div class="report-cols">
+        <div><h4>✅ Packed</h4>${ticked.length ? `<ul>${ticked.map(i => `<li>${escapeHtml(clean(i.item))}</li>`).join("")}</ul>` : "<p class='mini'>Nothing ticked yet.</p>"}</div>
+        <div><h4>⬜ Still to pack</h4>${pending.length ? `<ul>${pending.map(i => `<li>${escapeHtml(clean(i.item))}</li>`).join("")}</ul>` : "<p class='mini'>All documents are packed 🎉</p>"}</div>
+      </div>
+
+      <h3>4. Medicines you looked up</h3>
+      ${meds.length ? `<ul>${meds.map(m => `<li>${escapeHtml(m)}</li>`).join("")}</ul>` : "<p class='mini'>No medicine searched.</p>"}
+
+      <h3>5. Questions asked to the AI Assistant</h3>
+      ${qs.length ? `<ul>${qs.map(m => `<li>${escapeHtml(m)}</li>`).join("")}</ul>` : "<p class='mini'>No questions asked.</p>"}
+
+      <h3>6. Activity timeline</h3>
+      ${act.length ? `<table class="report-tbl report-time">${act.map(a => `<tr><th>${escapeHtml(fmtD(new Date(a.t)))}</th><td>${ACT_ICON[a.type] || "•"} ${escapeHtml(a.text)}</td></tr>`).join("")}</table>` : "<p class='mini'>No activity recorded yet.</p>"}
+
+      <p class="report-note">SehatSaathi is a preparation guide, not medical advice. Hospital Ayushman Card status, prices and availability should be confirmed at the hospital. All data stays on this device.</p>
+    </article>`;
+  };
+  document.getElementById("report-print").addEventListener("click", () => { window.renderReport(); window.print(); });
+  document.getElementById("report-refresh").addEventListener("click", () => window.renderReport());
+
+  /* ---------- Overview / AI Suggestions ---------- */
+  /* ---------- small visual helpers ---------- */
+  const SPEC_ICON = { "Cardiology": "❤️", "Orthopedics": "🦴", "Pediatrics": "🧒", "Gynecology & Obstetrics": "🤰", "ENT": "👂", "Ophthalmology": "👁️", "Nephrology": "🫘", "Urology": "💧", "Oncology": "🎗️", "Neurology": "🧠", "Dermatology": "🧴", "Psychiatry": "💭", "General Surgery": "🩺", "Emergency & Trauma": "🚑", "General Medicine": "🩺" };
+  const fmtKm = km => km < 1 ? Math.round(km * 1000) + " m" : km.toFixed(1) + " km";
+  /** Distance + how it was measured: "by road" matches Google Maps; "~" = estimate; "straight line" = road lookup unavailable. */
+  const fmtDist = h => fmtKm(h.distanceKm) + (h.distKind === "road" ? " by road · OSRM" : " straight line");
+  function ringSvg(pct, centre, color) {
+    const r = 34, c = 2 * Math.PI * r, d = Math.max(0, Math.min(100, pct)) / 100 * c;
+    return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${escapeHtml(centre)}"><circle cx="42" cy="42" r="${r}" class="ring-bg"/><circle cx="42" cy="42" r="${r}" class="ring-fg" stroke="${color}" stroke-dasharray="${d.toFixed(1)} ${(c - d).toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" class="ring-t">${escapeHtml(centre)}</text></svg>`;
+  }
+  function selectHospital(id, list) {
+    const chosen = LAST?.ranked?.find(h=>h.id===id) || list.find(h => h.id === id); if (!chosen) return;
+    const changed = !!profile.selectedHospitalId && profile.selectedHospitalId !== id;   // switching to a different hospital
+    profile = Storage.saveProfile({ selectedHospitalId: id, selectedHospitalName: chosen.name, selectedDetails:chosen });
+    Storage.logActivity("hospital", "Chose hospital: " + chosen.name);
+    if (changed) {                                    // a different hospital starts with a clean, unticked checklist
+      Storage.clearChecklistState();
+      if (LAST) { renderChecklist(LAST.checklistItems); renderStats(); if (window.ArrivalAgent) ArrivalAgent.setItems(LAST.checklistItems); }
+    }
+    renderChips(); showTab("checklist");
+  }
+
+  /** "Why suggested" line for the Overview cards: the exact factors behind the order. */
+  function whyHtml(h) {
+    const bits = [`📍 ${fmtDist(h)} away`];
+    if (h.bonusVerifiedKm) bits.push(`PM-JAY snapshot match (−${h.bonusVerifiedKm} km)`);
+    if (h.bonusSpecialtyKm) bits.push(`🩺 matches ${escapeHtml((LAST && LAST.mapped && LAST.mapped.specialty) || "your need")} (−${h.bonusSpecialtyKm} km)`);
+    if (!h.bonusVerifiedKm && !h.bonusSpecialtyKm) bits.push("no bonus applied");
+    return `<p class="why-line"><b>Why suggested:</b> ${bits.join(" · ")} → score ${h.rankScore.toFixed(1)}</p>`;
+  }
+
+  /** Emoji tile shown instead of a photo on hospital cards: always 🏥 plus two more picked from the specialty / hospital. */
+  function hospitalEmojiHtml(h) {
+    const bySpec = { "cardiology": "❤️", "orthopedics": "🦴", "pediatrics": "👶", "gynecology & obstetrics": "🤰", "ophthalmology": "👁️", "neurology": "🧠", "oncology": "🎗️", "dental": "🦷" };
+    const spec = String((LAST && LAST.mapped && LAST.mapped.specialty) || "").toLowerCase();
+    const filler = ["🩺", "💊", "🚑", "🩹", "💉"];
+    const hash = Array.from(String(h.id || h.name)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const second = (h.specialtyMatch && bySpec[spec]) || filler[hash % filler.length];
+    let third = filler[(hash >>> 3) % filler.length];
+    if (third === second) third = filler[((hash >>> 3) + 1) % filler.length];
+    return `<div class="place-emoji" aria-hidden="true"><span class="pe-main">🏥</span><span class="pe-row"><span>${second}</span><span>${third}</span></span></div>`;
+  }
+
+  /** One hospital card. Photo on the right; `compact` = Overview version (fewer buttons). */
+  function renderHospitalCard(h, rank, maxKm, compact) {
+    const pct = Math.max(6, Math.round((h.distanceKm / (maxKm || 1)) * 100));
+    const short = String(h.address || "").split(",").slice(0, 2).join(",").slice(0, 70);
+    return `
+      <div class="hospital-card hc">
+        <div class="hc-main">
+          <div class="hc-top"><span class="hospital-rank">${rank}</span><h3>${escapeHtml(h.name)}</h3></div>
+          <p class="hospital-meta">${escapeHtml(h.type)}${short ? " · " + escapeHtml(short) : ""}</p>
+          ${compact ? whyHtml(h) : ""}
+          <div class="distbar" title="${h.distKind === 'road' ? 'OSRM route to nearby road. Google Maps may choose a different route.' : 'Approximate distance from your location'}"><span style="width:${Math.min(100, pct)}%"></span><b>${fmtDist(h)}</b></div>
+          <div class="badge-row">
+            ${h.pmjayStatus === "verified" ? `<span class="badge badge-empanelled">PM-JAY snapshot match</span>` : `<span class="badge badge-unverified">Confirm Ayushman Card</span>`}
+            ${h.specialtyMatch ? `<span class="badge badge-specialty">Specialty match</span>` : ""}
+            ${h.rating ? `<span class="badge badge-distance">&#9733; ${h.rating}</span>` : ""}
+            ${h.openNow === true ? `<span class="badge badge-empanelled">Open now</span>` : ""}
+          </div>
+          <div class="hospital-actions">
+            <button class="btn btn-primary js-select-hospital" data-id="${escapeHtml(h.id)}">Choose</button>
+            ${compact ? "" : (h.phone ? `<a class="btn btn-secondary" href="tel:${escapeHtml(h.phone)}" title="${escapeHtml(h.phone)}">&#128222; Call</a>` : "")}
+            ${mapsButtonHtml(h)}
+            ${compact || h.pmjayStatus === "verified" ? "" : `<button type="button" class="btn btn-secondary js-ai-check" data-id="${escapeHtml(h.id)}">🔎 Check Ayushman Card (AI)</button>`}
+          </div>
+          ${compact ? "" : officialMatchHtml(h, escapeHtml)}
+          ${compact ? "" : `<div class="ai-check-slot" data-slot="${escapeHtml(h.id)}">${h.pmjayStatus === "verified" ? "" : pmjayCheckHtml(pmjayCheckGetCached(h), escapeHtml)}</div>`}
+        </div>
+        ${hospitalEmojiHtml(h)}
+      </div>`;
+  }
+
+  /* ---------- Overview ---------- */
+  let LAST = null;   // latest insights, so the stat tiles can refresh when a document is ticked / a visit time is saved
+  function renderOverview(insights) {
+    LAST = insights;
+    const { mapped, ranked, suggested, topHospital, gaps, urgent, outOfCoverage } = insights;
+
+    let banner = "";
+    if (urgent) banner += `<div class="urgent-banner">⚠ This may be urgent. In an emergency go to the nearest Emergency &amp; Trauma department or call <a href="tel:108">108</a> now — don't wait to finish this checklist.</div>`;
+    if (outOfCoverage && DATA.hospSource === "curated" && topHospital) banner += coverageBannerHtml(topHospital);
+    if (!profile.hasEcard) banner += `<div class="nocard-banner"><span>🪪 <b>You don't have an Ayushman Card yet.</b> You can check if you are eligible and get one.</span><button type="button" class="btn btn-primary js-goto-getcard">See how</button></div>`;
+    document.getElementById("urgent-slot").innerHTML = banner;
+    const gcBtn = document.querySelector("#urgent-slot .js-goto-getcard"); if (gcBtn) gcBtn.onclick = () => { Storage.logActivity("plan", "Opened the guide: how to get an Ayushman Card"); showTab("getcard"); };
+
+    document.getElementById("hero").innerHTML = `
+      <div class="hero-icon">${SPEC_ICON[mapped.specialty] || "🩺"}</div>
+      <div class="hero-main">${profile.userName ? `<span class="hero-hi">👋 Namaste, ${escapeHtml(profile.userName)}</span>` : ""}<span class="hero-k">Department matched</span><h2>${escapeHtml(mapped.specialty)}</h2>
+        <span class="hero-chip">${mapped.matched ? "for “" + escapeHtml(profile.careNeed) + "”" : "general care — no specific keyword matched"}</span></div>
+      <div class="hero-side"><span class="hero-k">Nearest ${topHospital && topHospital.pmjayStatus === "verified" ? "Ayushman Card " : ""}hospital</span>
+        ${topHospital ? `<b>${escapeHtml(topHospital.name)}</b><span>${fmtDist(topHospital)} away</span>` : `<b>None found nearby</b><span>Try a nearby city</span>`}</div>`;
+
+    renderStats();
+
+    const list = document.getElementById("insight-hospital-list");
+    if (!ranked.length) list.innerHTML = `<div class="card empty-state">No hospital found for this area. Try a nearby city or ask at your local CSC.</div>`;
+    else {
+      const top = (suggested && suggested.length ? suggested : ranked.slice(0, 3)), maxKm = Math.max(...ranked.slice(0, 12).map(h => h.distanceKm), 1);
+      list.innerHTML = top.map((h, i) => renderHospitalCard(h, i + 1, maxKm, true)).join("");
+      list.querySelectorAll(".js-select-hospital").forEach(b => b.onclick = () => selectHospital(b.dataset.id, ranked));
+      PlaceImg.hydrate(list);
+    }
+
+    document.getElementById("gap-card").innerHTML = gaps.length
+      ? `<div class="card gap-card"><h3>⚠ Worth double-checking</h3><ul class="gap-list">${gaps.map(g => `<li>${escapeHtml(g)}</li>`).join("")}</ul></div>` : "";
+  }
+
+  /** The four visual tiles: documents ring, hospitals bars, nearest-distance ring, visit countdown. */
+  function renderStats() {
+    const el = document.getElementById("stat-row"); if (!el || !LAST) return;
+    const items = LAST.checklistItems || [], st = Storage.getChecklistState() || {};
+    const packed = items.filter(i => st[i.id]).length, total = items.length || 1;
+    const ranked = LAST.ranked || [], near = ranked[0];
+    const bars = ranked.slice(0, 8), maxKm = Math.max(...bars.map(h => h.distanceKm), 1);
+    const vt = (Storage.getProfile() || {}).visitTime, vd = vt ? new Date(vt) : null, left = vd ? vd - Date.now() : null;
+    const leftTxt = left == null ? "" : left <= 0 ? "now" : left >= 864e5 ? Math.floor(left / 864e5) + "d " + Math.floor(left % 864e5 / 36e5) + "h" : Math.floor(left / 36e5) + "h " + Math.floor(left % 36e5 / 6e4) + "m";
+    el.innerHTML = `
+      <button type="button" class="stat-tile js-goto-tab" data-tab="checklist">${ringSvg(packed / total * 100, packed + "/" + items.length, packed === items.length && items.length ? "#2E7D4F" : "#B8901F")}
+        <div><b>Documents packed</b><span>${packed === items.length && items.length ? "All set ✓" : (items.length - packed) + " still to pack"}</span></div></button>
+      <button type="button" class="stat-tile js-goto-tab" data-tab="hospitals"><div class="bars" aria-hidden="true">${bars.map(h => `<i style="height:${Math.max(12, Math.round(h.distanceKm / maxKm * 100))}%" title="${escapeHtml(h.name)} · ${fmtKm(h.distanceKm)}"></i>`).join("")}</div>
+        <div><b>${ranked.length} hospitals</b><span>${near ? "closest " + fmtDist(near) : "none nearby"}</span></div></button>
+      <div class="stat-tile">${ringSvg(near ? 100 - Math.min(100, near.distanceKm / 50 * 100) : 0, near ? fmtKm(near.distanceKm) : "—", "#2E7D4F")}
+        <div><b>Nearest hospital</b><span>${near ? "within " + (near.distanceKm < 5 ? "5" : near.distanceKm < 15 ? "15" : "50") + " km" : "—"}</span></div></div>
+      <button type="button" class="stat-tile js-goto-tab" data-tab="checklist"><div class="cal"><small>${vd && left > 0 ? vd.toLocaleString([], { month: "short" }) : "Visit"}</small><b>${vd && left > 0 ? vd.getDate() : "?"}</b></div>
+        <div><b>${vd && left > 0 ? "in " + leftTxt : "Set visit time"}</b><span>${vd && left > 0 ? vd.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " · alarm on" : "to get a reminder"}</span></div></button>`;
+    el.querySelectorAll(".js-goto-tab").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  }
+  window.PMJAY_refreshStats = renderStats;
+
+  /* ---------- Hospitals tab ---------- */
+  let lastRankedCount = 0;
+  function renderHospitals(insights) {
+    renderOriginBar();
+    const { ranked, topHospital, outOfCoverage } = insights;
+    lastRankedCount = ranked.length;
+    const listEl = document.getElementById("hospitals-list");
+    const summaryEl = document.getElementById("hospitals-summary-line");
+    const mapped = mapCareNeedToSpecialty(profile.careNeed);
+    summaryEl.innerHTML = `${SPEC_ICON[mapped.specialty] || "🩺"} <b>${escapeHtml(mapped.specialty)}</b> · ${ranked.length} hospital${ranked.length === 1 ? "" : "s"}, nearest first`;
+
+    if (ranked.length === 0) {
+      listEl.innerHTML = '<div class="card empty-state">No hospitals found for this area. Use the official list below, try a nearby city, or ask at your local Ayushman Card desk / CSC.</div>' + officialDirectoryHtml();
+      wireOfficialDirectory(listEl);
+      return;
+    }
+
+    const banner = (outOfCoverage && DATA.hospSource === "curated") ? coverageBannerHtml(topHospital) : "";
+    const shown = verifiedOnly ? ranked.filter(h => h.pmjayStatus === "verified") : ranked;
+    const maxKm = Math.max(...ranked.map(h => h.distanceKm), 1);
+    const cardsHtml = shown.length
+      ? shown.map((h, i) => renderHospitalCard(h, i + 1, maxKm, false)).join("")
+      : '<div class="card empty-state">None of the nearby hospitals are on our saved PM-JAY list. Turn off the filter and confirm with the hospital desk or call 14555.</div>';
+    listEl.innerHTML = sourceBarHtml(ranked) + banner + cardsHtml + officialDirectoryHtml();
+    wireOfficialDirectory(listEl);
+    PlaceImg.hydrate(listEl);
+    const vt = document.getElementById("hosp-verified-toggle");
+    if (vt) vt.onchange = () => { verifiedOnly = vt.checked; renderHospitals(insights); };
+    if (window.PMJAYMap) PMJAYMap.show(shown, resolveOrigin(profile), originPinLabel(profile), pinMovedTo);
+
+    async function runAiCheck(btn) {
+      const h = ranked.find(x => x.id === btn.dataset.id);
+      if (!h) return;
+      const slot = Array.from(listEl.querySelectorAll(".ai-check-slot")).find(el => el.dataset.slot === h.id);
+      btn.disabled = true; btn.textContent = "Checking…";
+      if (slot) slot.innerHTML = '<div class="ai-check ai-check-unclear">Searching the web for this hospital\'s Ayushman Card listing… 10–20 seconds.</div>';
+      const r = await pmjayCheckHospital(h, profile);
+      if (slot) slot.innerHTML = pmjayCheckHtml(r, escapeHtml);
+      btn.disabled = false; btn.textContent = "🔎 Re-check (AI)";
+    }
+    listEl.querySelectorAll(".js-ai-check").forEach(btn => btn.addEventListener("click", () => runAiCheck(btn)));
+    const topBtn = document.getElementById("hosp-ai-check-top");
+    if (topBtn) topBtn.onclick = async () => {
+      topBtn.disabled = true;
+      const btns = Array.from(listEl.querySelectorAll(".js-ai-check")).slice(0, 5);
+      for (let i = 0; i < btns.length; i++) { topBtn.textContent = `Checking ${i + 1}/${btns.length}…`; await runAiCheck(btns[i]); }
+      topBtn.textContent = "🔎 AI-check top 5"; topBtn.disabled = false;
+    };
+    listEl.querySelectorAll(".js-select-hospital").forEach(btn => btn.addEventListener("click", () => selectHospital(btn.dataset.id, ranked)));
+  }
+
+  /** One slim status line + filter; the long explanations are tucked into "About this list". */
+  function sourceBarHtml(ranked) {
+    const live = DATA.hospSource !== "curated";
+    const verified = ranked.filter(h => h.pmjayStatus === "verified").length;
+    const srcName = DATA.hospSource === "osm" ? "OpenStreetMap" : "Google Maps";
+    const chip = live
+      ? `<span class="src-chip src-live">🗺 Live · ${srcName}${DATA.hospCached ? " (cached)" : ""}</span>`
+      : `<span class="src-chip src-warn">📋 Curated list${DATA.hospNote ? " · live lookup unavailable" : ""}</span>`;
+    const about = live
+      ? `${srcName} doesn't know which hospitals accept Ayushman Card. ${verified} of ${ranked.length} match the saved directory (curated records${PMJAY_OFFICIAL ? " + official Ayushman Card list as of " + officialAsOfLabel() : ""}). Confirm with the hospital's Aarogya Mitra desk or call <a href="tel:14555">14555</a>.`
+      : `${escapeHtml(DATA.hospNote || "Showing our curated Ayushman Card hospital list.")}`;
+    return `<div class="source-bar">
+      <div class="source-row">${chip}<span class="src-chip">✓ ${verified} of ${ranked.length} snapshot matches</span>
+        <label class="verified-filter"><input type="checkbox" id="hosp-verified-toggle" ${verifiedOnly ? "checked" : ""}> Snapshot matches only</label>
+        <button type="button" class="btn btn-secondary" id="hosp-ai-check-top">🔎 AI-check top 5</button></div>
+      <details class="about"><summary>About this list</summary><p>${about}</p>
+        <p><a href="${PMJAY_LOCATOR_URL}" target="_blank" rel="noopener">Official Ayushman Card hospital finder ↗</a></p></details></div>`;
+  }
+
+  /* ---------- Official Ayushman Card directory (collapsed by default, below the cards) ---------- */
+  let dirRegion = null, dirQuery = "", dirShown = 20, dirOpen = null;   // dirOpen null = "open only when there are no live results"
+
+  function officialRowHtml(h) {
+    const where = [h.a, h.pin].filter(Boolean).join(" ") || h.d;
+    const mapUrl = directionsUrl({ name: h.n, address: h.d }, profile);
+    return `<div class="dir-row">
+      <div class="dir-main"><strong>${escapeHtml(h.n)}</strong>
+        <div class="dir-sub">${escapeHtml(h.ht || "Hospital")} &middot; ${escapeHtml(String(where).slice(0, 80))}</div></div>
+      <div class="dir-actions">
+        ${h.ph ? `<a class="btn btn-secondary" href="tel:${escapeHtml(h.ph)}" title="${escapeHtml(h.ph)}">&#128222;</a>` : ""}
+        <a class="btn btn-secondary" href="${mapUrl}" target="_blank" rel="noopener" title="Map">&#128205;</a>
+      </div></div>`;
+  }
+
+  function officialDirectoryBodyHtml() {
+    const list = officialDirectory(dirRegion, dirQuery);
+    if (!list.length) return `<div class="dir-empty">No match for "${escapeHtml(dirQuery)}". Try fewer letters.</div>`;
+    const more = list.length > dirShown ? `<button type="button" class="btn btn-secondary" id="dir-more">Show more (${list.length - dirShown})</button>` : "";
+    return `<div class="dir-count">${list.length} on the official list</div>` + list.slice(0, dirShown).map(officialRowHtml).join("") + more;
+  }
+
+  function officialDirectoryHtml() {
+    if (typeof officialRegions !== "function" || !PMJAY_OFFICIAL) return "";
+    const regions = officialRegions();
+    if (!regions.length) return "";
+    if (!dirRegion) dirRegion = officialRegionForProfile(profile, resolveOrigin(profile)) || regions[0].region;
+    const open = dirOpen === null ? lastRankedCount === 0 : dirOpen;
+    const opts = regions.map(r => `<option value="${escapeHtml(r.region)}"${r.region === dirRegion ? " selected" : ""}>${escapeHtml(r.label)} — ${r.count}</option>`).join("");
+    return `<details class="official-dir" id="official-dir"${open ? " open" : ""}>
+      <summary>&#128203; Browse the official Ayushman Card list (${escapeHtml(officialAsOfLabel())})</summary>
+      <p class="hint">From hospitals.pmjay.gov.in. Missing here ≠ not empanelled; status can change — confirm on <a href="tel:14555">14555</a>.</p>
+      <div class="dir-controls">
+        <select id="dir-region" aria-label="Area">${opts}</select>
+        <input type="search" id="dir-query" placeholder="Search hospital name or phone" value="${escapeHtml(dirQuery)}">
+      </div>
+      <div id="dir-body">${officialDirectoryBodyHtml()}</div>
+    </details>`;
+  }
+
+  function wireOfficialDirectory(root) {
+    const det = root.querySelector("#official-dir");
+    if (!det) return;
+    const body = det.querySelector("#dir-body");
+    const refresh = () => { body.innerHTML = officialDirectoryBodyHtml(); wireMore(); };
+    const wireMore = () => { const more = body.querySelector("#dir-more"); if (more) more.onclick = () => { dirShown += 20; refresh(); }; };
+    det.addEventListener("toggle", () => { dirOpen = det.open; });
+    det.querySelector("#dir-region").onchange = e => { dirRegion = e.target.value; dirShown = 20; refresh(); };
+    let timer = null;
+    det.querySelector("#dir-query").oninput = e => { clearTimeout(timer); const v = e.target.value; timer = setTimeout(() => { dirQuery = v; dirShown = 20; refresh(); }, 150); };
+    wireMore();
+  }
+
+  /** Google Maps link that opens on the real hospital (searched by name + address for curated entries). */
+  function mapsButtonHtml(h) {
+    return `<a class="btn btn-primary" href="${escapeHtml(directionsUrl(h, profile))}" target="_blank" rel="noopener" title="Google Maps from the selected starting point. Confirm the entrance.">&#129517; Directions</a>
+`;
+  }
+
+  /* ---------- Checklist tab ---------- */
+  function docIcon(t) {
+    t = String(t).toLowerCase();
+    return /aadhaar|aadhar|identity|id proof/.test(t) ? "🪪" : /phone|mobile/.test(t) ? "📱" : /photo/.test(t) ? "📸" : /e-card|ecard|card|qr/.test(t) ? "💳" : /referral|letter/.test(t) ? "✉️" : /prescription|report|discharge|test|medical|history/.test(t) ? "🧾" : /ration/.test(t) ? "📒" : "📎";
+  }
+  function renderChecklist(items) {
+    const container = document.getElementById("checklist-container");
+    const summaryEl = document.getElementById("checklist-summary-line");
+    const progressEl = document.getElementById("checklist-progress-line");
+    if (profile.selectedHospitalName && !profile.selectedDetails) summaryEl.textContent = `For your visit to ${profile.selectedHospitalName}`;
+
+    const savedState = Storage.getChecklistState();
+    container.innerHTML = items.map(renderItem).join("");
+    updateProgress();
+
+    container.querySelectorAll(".checklist-item input[type=checkbox]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        if (cb.checked && window.Reminder && !Reminder.requireVisitTime()) { cb.checked = false; return; }
+        Storage.setChecklistItemState(cb.dataset.id, cb.checked);
+        { const it = (items || []).find(i => i.id === cb.dataset.id); Storage.logActivity("doc", (cb.checked ? "Ticked: " : "Unticked: ") + (it ? it.item.replace(/\s*\(.*?\)/g, "") : cb.dataset.id)); }
+        cb.closest(".checklist-item").classList.toggle("checked", cb.checked);
+        updateProgress();
+        if (window.Reminder) Reminder.refresh();
+        renderStats();
+      });
+    });
+    if (window.Reminder) Reminder.setItems(items);
+
+    function renderItem(item) {
+      const checked = !!savedState[item.id];
+      return `
+        <label class="checklist-item ${checked ? "checked" : ""}" for="chk-${item.id}">
+          <span class="ci-ico">${docIcon(item.item)}</span>
+          <span class="ci-text"><span class="item-text">${item.item}</span><span class="item-note">${item.note}</span></span>
+          <input type="checkbox" id="chk-${item.id}" data-id="${item.id}" ${checked ? "checked" : ""}>
+          <span class="ci-box" aria-hidden="true"></span>
+        </label>`;
+    }
+
+    function updateProgress() {
+      const boxes = container.querySelectorAll("input[type=checkbox]").length;
+      const n = container.querySelectorAll("input[type=checkbox]:checked").length;
+      progressEl.textContent = n === boxes && boxes ? "All documents packed ✓" : `${n} of ${boxes} documents packed`;
+      document.getElementById("check-ring").innerHTML = ringSvg(boxes ? n / boxes * 100 : 0, n + "/" + boxes, n === boxes && boxes ? "#2E7D4F" : "#B8901F");
+    }
+  }
+
+  document.getElementById("print-btn").addEventListener("click", () => window.print());
+
+  /* ---------- "No card? Get one" guide ---------- */
+  (function initGetCard() {
+    const nav = document.getElementById("nav-getcard");
+    if (nav && !profile.hasEcard) nav.classList.add("attn");          // red dot: this tab matters most to you
+    const ANSWERS = {
+      senior: ["Age 70 or above", "Since October 2024, all citizens aged 70 and above can be covered, whatever their income, with the Ayushman Vay Vandana card. Check on the official site with your Aadhaar and mobile number, or ask at a CSC. Confirm the latest rules on 14555."],
+      poor: ["Ration card or low income", "Eligibility depends on the official family lists of your state. Search with your name, mobile number or ration card number on the official eligibility page. If your name is there, you can make the card. If it is not, call 14555 or ask at the CSC."],
+      govt: ["Government employee or ESIC", "You may already have CGHS, ESIC or another scheme through your job. Ask your office or ESIC branch. You can still check Ayushman Card eligibility on the official page if you are not sure."],
+      unsure: ["Not sure", "The easiest way is to call the free helpline 14555, or visit your nearest CSC with your Aadhaar and ration card. They will check for you. You can also ask at any hospital's Ayushman (Aarogya Mitra) desk."]
+    };
+    const box = document.getElementById("gc-answer");
+    document.querySelectorAll("#gc-help .gc-choice").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#gc-help .gc-choice").forEach(x => x.classList.toggle("on", x === b));
+      const a = ANSWERS[b.dataset.gc];
+      box.innerHTML = `<h4>${escapeHtml(a[0])}</h4><p>${escapeHtml(a[1])}</p><div class="gc-links"><a class="btn btn-primary" href="https://mera.pmjay.gov.in/search/login" target="_blank" rel="noopener">Check eligibility (official)</a><a class="btn btn-secondary" href="tel:14555">&#128222; Call 14555</a></div>`;
+      box.hidden = false;
+      if (window.PMJAYHindi && window.PMJAY_LANG === "hi") PMJAYHindi.apply("hi");
+    }));
+    const ask = document.getElementById("gc-ask-ai");
+    if (ask) ask.addEventListener("click", () => {
+      showTab("ai-assistant");
+      document.getElementById("ai-assistant-input").value = "I don't have an Ayushman Card. How can I check if I am eligible and get one?";
+      document.getElementById("ai-assistant-form").dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+  })();
+
+  /* ---------- AI Assistant tab ---------- */
+  function initAiAssistant() {
+    const log = document.getElementById("ai-chat-log");
+    const form = document.getElementById("ai-assistant-form");
+    const input = document.getElementById("ai-assistant-input");
+
+    appendBotMessage(log, "Hi! I can help you get ready for your Ayushman Card hospital visit: documents to carry, what happens at each desk, and general questions. I can't diagnose, process claims or decide eligibility.", null, false, false);
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      appendUserMessage(log, text);
+      Storage.logActivity("ai", "Asked AI Assistant: " + text);
+      input.value = "";
+      const thinkingMsg = appendBotMessage(log, "Thinking…", null, false, false);
+      const reply = await askAiAssistant(text, profile);
+      thinkingMsg.remove();
+      appendBotMessage(log, reply, null, false, false);
+    });
+  }
+
+  /* ---------- Medicines tab ---------- */
+  let pharmAll = false;
+  function initMedicines(medicines, pharmacies, formulaData) {
+    const form = document.getElementById("med-search-form");
+    const input = document.getElementById("med-search-input");
+    const resultsEl = document.getElementById("med-results");
+    const scanBtn = document.getElementById("scan-btn");
+    const scannerPanel = document.getElementById("scanner-panel");
+    const scannerVideo = document.getElementById("scanner-video");
+    const scannerCanvas = document.getElementById("scanner-canvas");
+    const scannerStatus = document.getElementById("scanner-status");
+    const captureBtn = document.getElementById("scanner-capture-btn");
+    const cancelBtn = document.getElementById("scanner-cancel-btn");
+
+    renderPharmacyList(pharmacies);
+    const upgradePharmacyDistances = () => attachRoadDistances(pharmacies, resolveOrigin(profile)).then(n => { if (n) renderPharmacyList(pharmacies); });
+    upgradePharmacyDistances();
+    window.PMJAY_refreshPharmacies = () => { renderPharmacyList(pharmacies); upgradePharmacyDistances(); };
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      runMedicineSearch(input.value.trim());
+    });
+
+    scanBtn.addEventListener("click", async () => {
+      scannerPanel.classList.remove("hidden");
+      scannerStatus.textContent = "Point the camera at the medicine pack, strip or prescription, then capture.";
+      try {
+        await startCamera(scannerVideo);
+      } catch (err) {
+        scannerStatus.textContent = "⚠️ " + (err.message || "Couldn't access the camera.") + " You can use “Upload pack photo” (works with your phone camera too) or type the name.";
+      }
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      stopCamera();
+      scannerPanel.classList.add("hidden");
+    });
+
+    captureBtn.addEventListener("click", async () => {
+      if (!scannerVideo.videoWidth) { scannerStatus.textContent = "The camera isn't ready yet — wait a second for the preview, then capture."; return; }
+      captureBtn.disabled = true;
+      try {
+        const dataUrl = MedicineAI.videoToDataUrl(scannerVideo, 1400);
+        const frame = document.createElement("canvas"); frame.width = scannerVideo.videoWidth; frame.height = scannerVideo.videoHeight;
+        frame.getContext("2d").drawImage(scannerVideo, 0, 0);
+        stopCamera();
+        scannerPanel.classList.add("hidden");
+        await analysePhoto(dataUrl, () => ocrBlob(frame));
+      } catch (err) {
+        scannerStatus.textContent = "⚠️ " + (err.message || "Couldn't read the photo. Try again with better lighting.");
+        scannerPanel.classList.remove("hidden");
+      }
+      captureBtn.disabled = false;
+    });
+
+    let searchToken = 0;
+    function runMedicineSearch(queryText, opts) {
+      const myToken = ++searchToken;
+      if (!queryText) {
+        resultsEl.innerHTML = "";
+        return;
+      }
+      if (!(opts && opts.fromScan)) {            // typed text: reject things like "hi", "hello", "dlklkfs" before any search
+        const problem = medicineTextProblem(queryText);
+        if (problem) { resultsEl.innerHTML = `<div class="card empty-state">⚠ ${escapeHtml(problem)}</div>`; return; }
+      }
+      Storage.logActivity("medicine", (opts && opts.fromScan ? "Scanned/read medicine: " : "Searched medicine: ") + queryText);
+      const detected = formulaData && window.GenericCompare ? GenericCompare.detectFormula(queryText, formulaData) : null;
+      let matches = searchMedicines(queryText, medicines);
+      if (detected && detected.formula.medId) {
+        const fm = medicines.find(m => m.id === detected.formula.medId);
+        if (fm) matches = [fm, ...matches.filter(m => m.id !== fm.id)];
+      }
+      resultsEl.innerHTML = (detected ? renderFormulaCompare(detected) : "") + renderMedicineResults(queryText, matches) + '<div id="ai-med-results"></div>';
+      if (window.MedicineAI && MedicineAI.available() && !(opts && opts.skipAi)) runAiAnalysis(queryText, formulaData, () => myToken !== searchToken);
+
+      const askBtn = resultsEl.querySelector(".js-ask-ai-medicine");
+      if (askBtn) {
+        askBtn.addEventListener("click", () => {
+          showTab("ai-assistant");
+          const aiInput = document.getElementById("ai-assistant-input");
+          aiInput.value = `Tell me about "${askBtn.dataset.medicine}" — what it's generally used for and anything I should know. (Please don't give me exact dosage or price — I'll confirm those with a doctor/pharmacist.)`;
+          document.getElementById("ai-assistant-form").dispatchEvent(new Event("submit", { cancelable: true }));
+        });
+      }
+
+      resultsEl.querySelectorAll(".js-live-price").forEach(liveBtn =>
+        liveBtn.addEventListener("click", () => handleLivePriceSearch(liveBtn.dataset.medicine, liveBtn, !!liveBtn.dataset.formula)));
+    }
+
+    /* AI step for ANY medicine: identify generic formula -> web-search brands/prices/links of other companies */
+    async function runAiAnalysis(text, fd, isStale) {
+      const slot = document.getElementById("ai-med-results"); if (!slot) return;
+      const local = MedicineAI.localItem(text, fd);
+      let items;
+      if (local) items = [local];
+      else {
+        slot.innerHTML = `<div class="card"><p class="scanner-status" style="margin:0;">🧠 AI is identifying the generic formula…</p></div>`;
+        const r = await MedicineAI.identifyText(text);
+        if (isStale()) return;
+        if (r.error || !r.items.length) { slot.innerHTML = `<div class="card empty-state">${r.error ? "⚠ " + escapeHtml(r.error) : "We couldn't find a medicine called \"" + escapeHtml(text.slice(0, 80)) + "\". Please enter the right medicine name (brand or salt, for example \"Crocin\" or \"Paracetamol 500\")."}</div>`; return; }
+        items = r.items;
+      }
+      slot.innerHTML = "";
+      await MedicineAI.runInto(slot, items, isStale);
+    }
+
+    /* Photo of a pack / strip / wrapper / prescription / bill -> AI vision -> per-medicine comparison */
+    async function analysePhoto(dataUrl, ocrFallback) {
+      const myToken = ++searchToken, isStale = () => myToken !== searchToken;
+      scannerStatus.textContent = "🧠 AI is reading the photo…";
+      resultsEl.innerHTML = `<div class="card"><p class="scanner-status" style="margin:0;">🧠 AI is reading your photo and finding the generic formula…</p></div>`;
+      resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      const r = MedicineAI.available() ? await MedicineAI.identifyImage(dataUrl) : { error: "Photo reading isn't set up (no Groq key in the server)." };
+      if (isStale()) return null;
+      if (r.error || !r.items.length) {
+        if(r.error==="Upload cancelled."){scannerStatus.textContent=r.error;return null;}
+        if (ocrFallback) { scannerStatus.textContent = "AI couldn't read it — trying on-device text reading…"; const t = await ocrFallback().catch(() => ""); if (isStale()) return null; if (t && t.trim()) { input.value = t.trim().replace(/\s+/g, " ").slice(0, 200); runMedicineSearch(input.value, { fromScan: true }); return { text: t.trim() }; } }
+        resultsEl.innerHTML = `<div class="card empty-state">${r.error ? "⚠ " + escapeHtml(r.error) : "Couldn't read any medicine in this photo" + (r.notes ? " (" + escapeHtml(r.notes) + ")" : "") + ". Try a closer, well-lit, in-focus photo of the name or composition, or type the name."}</div>`;
+        return null;
+      }
+      const kind = { pack: "medicine pack", prescription: "prescription", bill: "pharmacy bill" }[r.docType] || "photo";
+      input.value = r.items.map(i => i.brand || i.salts).join(", ");
+      resultsEl.innerHTML = `<div class="card"><span class="ai-assistant-badge">📷 AI read your ${kind}</span>
+        <p style="margin:8px 0 0;">Found <b>${r.items.length}</b> medicine${r.items.length > 1 ? "s" : ""}: ${r.items.map(i => "<b>" + escapeHtml(i.brand || i.salts) + "</b>").join(", ")}. ${r.notes ? "<small>" + escapeHtml(r.notes) + "</small>" : ""}</p>
+        <p class="lede" style="font-size:12px;margin:6px 0 0;">Handwriting and small print can be misread — check each name below against your pack or prescription.</p></div><div id="ai-med-results"></div>`;
+      scannerStatus.textContent = "Done.";
+      await MedicineAI.runInto(document.getElementById("ai-med-results"), r.items, isStale);
+      return { text: r.items.map(i => [i.brand, i.salts, i.instruction].filter(Boolean).join(" — ")).join("\n") };
+    }
+    window.PMJAY_scanImageFile = async file => {            // used by the prescription card too
+      try { return await analysePhoto(await MedicineAI.fileToDataUrl(file), () => ocrBlob(file)); } catch (e) { return null; }
+    };
+    async function ocrBlob(src) {
+      if (typeof Tesseract === "undefined") return "";
+      const w = await Tesseract.createWorker("eng"); try { return (await w.recognize(src)).data.text || ""; } finally { await w.terminate(); }
+    }
+    const scanFile = document.getElementById("scan-file");
+    scanFile.addEventListener("change", async () => {
+      const f = scanFile.files[0]; scanFile.value = ""; if (!f) return;
+      try { await analysePhoto(await MedicineAI.fileToDataUrl(f), () => ocrBlob(f)); }
+      catch (e) { resultsEl.innerHTML = `<div class="card empty-state">⚠ ${escapeHtml(e.message || "Could not open the photo.")}</div>`; }
+    });
+
+    function renderFormulaCompare(d) {
+      const f = d.formula, med = medicines.find(m => m.id === f.medId) || null;
+      const { ja, rows } = GenericCompare.buildRows(f, med, formulaData);
+      const cheapest = rows[0] ? rows[0].perUnit : null;
+      const fmt = n => "₹" + (n < 10 ? n.toFixed(2) : n.toFixed(1));
+      const how = d.via === "composition" ? "read from the composition printed on the pack" : `recognised from the brand name “${escapeHtml(d.brandHit)}”`;
+      const rxNote = med && med.prescriptionRequired ? " This is a prescription medicine." : "";
+      const generalLinks = GenericCompare.sellerLinks(f.name, formulaData).map(l =>
+        `<a class="buy-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.name)}</a>`).join("");
+      const rowHtml = r => `
+        <tr class="${r.kind === "generic" ? "row-generic" : ""}">
+          <td><b>${escapeHtml(r.name)}</b><br><small>${escapeHtml(r.company)}</small></td>
+          <td>${r.packQty} tabs</td>
+          <td>≈ ₹${Number(r.price).toFixed(r.price < 10 ? 2 : 0)}</td>
+          <td><b>${fmt(r.perUnit)}</b>${r.kind === "brand" && cheapest && r.perUnit === cheapest ? ' <span class="badge badge-empanelled">cheapest brand</span>' : ""}${r.kind === "generic" ? ' <span class="badge badge-empanelled">generic</span>' : ""}</td>
+          <td>${r.kind === "generic"
+            ? `<a class="buy-link" href="${escapeHtml(formulaData.janAushadhi.storeFinder)}" target="_blank" rel="noopener">Find Jan Aushadhi Kendra</a>`
+            : r.links.map(l => `<a class="buy-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.name)}</a>`).join("")}</td>
+        </tr>`;
+      return `
+        <div class="card formula-card">
+          <span class="ai-assistant-badge">🧪 Same generic formula</span>
+          <h3 style="margin:6px 0 2px;font-family:var(--serif);">${escapeHtml(f.name)}</h3>
+          <p class="lede" style="margin:0 0 10px;">Formula ${how}. Below are different companies' brands with this same salt &amp; strength, cheapest per tablet first.${rxNote}</p>
+          <div class="formula-table-wrap"><table class="formula-table">
+            <thead><tr><th>Brand / company</th><th>Pack</th><th>Approx. price</th><th>Per tablet</th><th>Buy online (opens seller page)</th></tr></thead>
+            <tbody>${ja ? rowHtml(ja) : ""}${rows.map(rowHtml).join("")}</tbody>
+          </table></div>
+          <p style="margin:12px 0 4px;"><b>Search the formula directly:</b></p>
+          <div class="buy-row">${generalLinks}</div>
+          <div class="actions no-print" style="margin-top:10px;">
+            <button class="btn btn-primary js-live-price" data-medicine="${escapeHtml(f.name)}" data-formula="1">🔎 Check live prices of all brands (AI)</button>
+          </div>
+          <p class="lede" style="font-size:12px;margin-top:8px;">Prices are indicative strip prices and vary by city and seller; the seller page shows the real price and stock. Brands with the same formula are usually interchangeable, but only your doctor or pharmacist should confirm a switch, and prescription medicines need a valid prescription.</p>
+        </div>`;
+    }
+
+    async function handleLivePriceSearch(medicineName, triggerBtn, byFormula) {
+      const slot = document.getElementById("live-price-result");
+      if (!slot) return;
+      if (triggerBtn) triggerBtn.disabled = true;
+      slot.innerHTML = `<div class="card live-price-card"><p class="scanner-status" style="margin:0;">🔎 Searching current prices online for "${escapeHtml(medicineName)}"…</p></div>`;
+
+      const result = await fetchLiveMedicinePrice(medicineName, profile, byFormula);
+      if (triggerBtn) triggerBtn.disabled = false;
+
+      const sourcesHtml = result.sources.length
+        ? `<div class="live-price-sources">
+             <p class="lede" style="margin:10px 0 6px;">Sources checked:</p>
+             ${result.sources.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener" class="profile-chip" style="display:inline-block; margin:0 6px 6px 0; text-decoration:none;">${escapeHtml(safeHostname(u))}</a>`).join("")}
+           </div>`
+        : "";
+
+      slot.innerHTML = `
+        <div class="card live-price-card">
+          ${result.working ? `<span class="ai-assistant-badge">⚡ Live web search — always confirm before buying</span>` : ""}
+          <div class="live-price-text">${renderMiniMarkdown(result.text)}</div>
+          ${sourcesHtml}
+        </div>`;
+    }
+
+    function renderMedicineResults(queryText, matches) {
+      if (matches.length === 0 && window.MedicineAI && MedicineAI.available()) return '<div id="live-price-result"></div>';
+      if (matches.length === 0) {
+        return `
+          <div class="card empty-state">
+            No match for "${escapeHtml(queryText)}" in our curated list of ${medicines.length} common medicines. Please check the spelling and enter the right medicine name.
+            <div class="actions no-print" style="margin-top:10px;">
+              <button class="btn btn-primary js-live-price" data-medicine="${escapeHtml(queryText)}">🔎 Check live price online (AI)</button>
+              <button class="btn btn-secondary js-ask-ai-medicine" data-medicine="${escapeHtml(queryText)}">Ask AI Assistant about it</button>
+            </div>
+          </div>
+          <div id="live-price-result"></div>`;
+      }
+
+      const top = matches[0];
+      const rest = matches.slice(1, 4);
+
+      return `
+        <div class="card">
+          ${renderMedicineCard(top, true)}
+          ${rest.length ? `<p class="lede" style="margin:14px 0 6px;">Other possible matches:</p>` + rest.map(m => renderMedicineCard(m, false)).join("") : ""}
+          <div class="actions no-print" style="margin-top:12px;">
+            <button class="btn btn-primary js-live-price" data-medicine="${escapeHtml(top.genericName)}">🔎 Check live price online (AI)</button>
+            <button class="btn btn-secondary js-ask-ai-medicine" data-medicine="${escapeHtml(top.genericName)}">Ask AI Assistant for more details</button>
+          </div>
+        </div>
+        <div id="live-price-result"></div>`;
+    }
+
+    function renderMedicineCard(med, featured) {
+      const savingsPct = (() => {
+        const brandNum = parseFloat((med.brandedPriceRange.match(/[\d.]+/g) || [])[0]);
+        if (!brandNum || !med.janAushadhiPrice) return null;
+        return Math.round((1 - med.janAushadhiPrice / brandNum) * 100);
+      })();
+
+      return `
+        <div class="med-card ${featured ? "featured" : ""}">
+          <div class="med-card-head">
+            <h3>${escapeHtml(med.genericName)}</h3>
+            <span class="badge ${med.prescriptionRequired ? "badge-distance" : "badge-empanelled"}">${med.prescriptionRequired ? "Prescription needed" : "OTC"}</span>
+          </div>
+          <p class="med-brands">Sold as: ${med.brandNames.map(escapeHtml).join(", ")}</p>
+          <p class="med-use">${escapeHtml(med.use)} · ${escapeHtml(med.packSize)}</p>
+          <div class="price-compare">
+            <div class="price-box price-generic">
+              <span class="price-label">Jan Aushadhi (generic)</span>
+              <span class="price-value">₹${med.janAushadhiPrice.toFixed(2)}</span>
+            </div>
+            <div class="price-box price-branded">
+              <span class="price-label">Typical branded price</span>
+              <span class="price-value">${escapeHtml(med.brandedPriceRange)}</span>
+            </div>
+            ${savingsPct ? `<div class="price-savings">Roughly ${savingsPct}% cheaper as the generic</div>` : ""}
+          </div>
+          <p class="med-note">${escapeHtml(med.notes)}</p>
+        </div>`;
+    }
+
+    function renderPharmacyList(pharmacies) {
+      const ranked = rankPharmacies(pharmacies, profile);
+      const summaryEl = document.getElementById("pharmacy-summary-line");
+      const listEl = document.getElementById("pharmacy-list");
+      summaryEl.textContent = "Jan Aushadhi (government, cheapest) and pharmacy chains — nearest first.";
+
+      const visible = pharmAll ? ranked : ranked.slice(0, 4);
+      listEl.innerHTML = visible.map(p => {
+        const isGovt = p.type.includes("Government");
+        const contact = p.phone
+          ? `<a class="btn btn-secondary" href="tel:${p.phone}">&#128222; Call</a>`
+          : "";
+        const maps = `<a class="btn btn-secondary" href="${escapeHtml(directionsUrl(p, profile))}" target="_blank" rel="noopener" title="Google Maps from the selected starting point. Confirm the entrance.">&#129517; Directions</a>`;
+        return `
+          <div class="hospital-card hc">
+            <div class="hc-main">
+              <div class="hc-top"><h3>${escapeHtml(p.name.split(" — ")[0])}</h3></div>
+              <p class="hospital-meta">${escapeHtml(String(p.address).slice(0, 80))}</p>
+              <div class="badge-row">
+                <span class="badge ${isGovt ? "badge-empanelled" : "badge-distance"}">${isGovt ? "Government · low price" : "Private chain"}</span>
+                <span class="badge badge-distance">${fmtDist(p)}</span>
+              </div>
+              <div class="hospital-actions">${contact}${maps}</div>
+            </div>
+            ${hospitalEmojiHtml(p)}
+          </div>`;
+      }).join("") + (ranked.length > 4 ? `<button type="button" class="btn btn-secondary" id="pharm-more">${pharmAll ? "Show fewer" : "Show all " + ranked.length}</button>` : "");
+      PlaceImg.hydrate(listEl);
+      const more = document.getElementById("pharm-more");
+      if (more) more.onclick = () => { pharmAll = !pharmAll; renderPharmacyList(pharmacies); };
+    }
+  }
+
+  /* ---------- Shared chat helpers ---------- */
+  function appendUserMessage(log, text) {
+    const div = document.createElement("div");
+    div.className = "msg msg-user";
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function appendBotMessage(log, text, source, isRedirect, isWorkingProgress) {
+    const div = document.createElement("div");
+    div.className = "msg msg-bot" + (isRedirect ? " redirect" : "") + (isWorkingProgress ? " working-progress" : "");
+    div.innerHTML = renderMiniMarkdown(text);
+    if (source) {
+      const src = document.createElement("span");
+      src.className = "msg-source";
+      src.textContent = "Source: " + source;
+      div.appendChild(src);
+    }
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str == null ? "" : str;
+    return div.innerHTML;
+  }
+
+  /** Safe hostname for display; falls back to the raw string if URL parsing fails. */
+  function safeHostname(u) {
+    try {
+      return new URL(u).hostname.replace(/^www\./, "");
+    } catch (e) {
+      return u;
+    }
+  }
+
+  /** Tiny, safe markdown-ish renderer for AI text: escapes first, then only
+      allows **bold**, [text](url) links, and "- "/"• " bullet lines through.
+      Consecutive bullet lines become a real <ul><li> list (point-to-point,
+      not one run-on paragraph); everything else stays as short paragraphs.
+      Never inserts raw HTML from the AI response. */
+  function renderMiniMarkdown(text) {
+    let escaped = escapeHtml(text);
+    escaped = escaped
+      .replace(/&quot;/g, '"')
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+    const lines = escaped.split(/\n/);
+    let html = "";
+    let paraBuffer = [];
+    let listBuffer = [];
+
+    function flushPara() {
+      if (paraBuffer.length) {
+        html += `<p>${paraBuffer.join("<br>")}</p>`;
+        paraBuffer = [];
+      }
+    }
+    function flushList() {
+      if (listBuffer.length) {
+        html += `<ul>${listBuffer.map(li => `<li>${li}</li>`).join("")}</ul>`;
+        listBuffer = [];
+      }
+    }
+
+    lines.forEach(rawLine => {
+      const line = rawLine.trim();
+      const bulletMatch = line.match(/^[-•]\s+(.*)/);
+      if (bulletMatch) {
+        flushPara();
+        listBuffer.push(bulletMatch[1]);
+      } else if (line === "") {
+        flushPara();
+        flushList();
+      } else {
+        flushList();
+        paraBuffer.push(line);
+      }
+    });
+    flushPara();
+    flushList();
+
+    return html || "<p></p>";
+  }
+})();
+</script>
+<script src="js/hindi.js"></script>
+<script src="react.production.min.js"></script><script src="react-dom.production.min.js"></script><script src="codes.js"></script><script src="guide.js"></script></body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "sehatsaathi-guide",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.cjs",
+    "verify": "node audit.cjs && node verify.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

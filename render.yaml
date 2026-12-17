@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sehatsaathi
+    runtime: node
+    plan: free
+    buildCommand: npm run verify
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24.16.0"
+      - key: NODE_ENV
+        value: production
+      - key: GROQ_API_KEY
+        sync: false

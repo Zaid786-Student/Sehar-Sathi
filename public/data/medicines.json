@@ -1,0 +1,110 @@
+[
+  {
+    "id": "MED-001",
+    "genericName": "Paracetamol 500mg",
+    "brandNames": ["Crocin", "Calpol", "Dolo (650mg variant)"],
+    "category": "Pain relief & fever",
+    "use": "Fever and mild to moderate pain",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 4.51,
+    "brandedPriceRange": "₹13 – ₹18",
+    "prescriptionRequired": false,
+    "notes": "Widely available OTC. See a doctor if fever lasts more than 3 days or is very high, especially in children."
+  },
+  {
+    "id": "MED-002",
+    "genericName": "Pantoprazole 40mg",
+    "brandNames": ["Pantop 40", "Pan 40"],
+    "category": "Gastric / acidity",
+    "use": "Acidity, heartburn, acid reflux",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 11.00,
+    "brandedPriceRange": "₹100 – ₹115",
+    "prescriptionRequired": false,
+    "notes": "Usually taken before food. If symptoms persist beyond 2 weeks, see a doctor rather than self-continuing."
+  },
+  {
+    "id": "MED-003",
+    "genericName": "Domperidone 30mg + Pantoprazole 40mg (SR)",
+    "brandNames": ["Pantocid DSR"],
+    "category": "Gastric / acidity",
+    "use": "Acidity with nausea/bloating",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 17.60,
+    "brandedPriceRange": "₹170 – ₹180",
+    "prescriptionRequired": true,
+    "notes": "Combination medicine — best confirmed with a doctor or pharmacist rather than self-started."
+  },
+  {
+    "id": "MED-004",
+    "genericName": "Amoxicillin 500mg + Clavulanic Acid 125mg",
+    "brandNames": ["Augmentin 625"],
+    "category": "Antibiotic",
+    "use": "Bacterial infections (as prescribed)",
+    "packSize": "6 tablets",
+    "janAushadhiPrice": 52.25,
+    "brandedPriceRange": "₹175 – ₹185",
+    "prescriptionRequired": true,
+    "notes": "Antibiotics need a prescription and a full course — don't stop early even if you feel better."
+  },
+  {
+    "id": "MED-005",
+    "genericName": "Atorvastatin 10mg",
+    "brandNames": ["Atorlip 10", "Atorva"],
+    "category": "Cholesterol",
+    "use": "Lowering high cholesterol",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 5.60,
+    "brandedPriceRange": "₹80 – ₹90",
+    "prescriptionRequired": true,
+    "notes": "Usually a long-term/daily medicine — don't switch brands or stop without your doctor's advice."
+  },
+  {
+    "id": "MED-006",
+    "genericName": "Telmisartan 40mg",
+    "brandNames": ["Telma 40"],
+    "category": "Blood pressure",
+    "use": "High blood pressure (hypertension)",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 9.60,
+    "brandedPriceRange": "₹95 – ₹105",
+    "prescriptionRequired": true,
+    "notes": "Take at the same time daily. Don't stop suddenly without medical advice."
+  },
+  {
+    "id": "MED-007",
+    "genericName": "Ciprofloxacin 500mg",
+    "brandNames": ["Cifran", "Ciplox"],
+    "category": "Antibiotic",
+    "use": "Bacterial infections (as prescribed)",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 21.50,
+    "brandedPriceRange": "₹90 – ₹100",
+    "prescriptionRequired": true,
+    "notes": "Antibiotics need a prescription and a full course — don't stop early even if you feel better."
+  },
+  {
+    "id": "MED-008",
+    "genericName": "Cetirizine 10mg",
+    "brandNames": ["Cetrizine", "Zyrtec", "Alerid"],
+    "category": "Allergy",
+    "use": "Allergies, running nose, itching",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 2.75,
+    "brandedPriceRange": "₹35 – ₹40",
+    "prescriptionRequired": false,
+    "notes": "May cause drowsiness in some people — avoid driving until you know how it affects you."
+  },
+  {
+    "id": "MED-009",
+    "genericName": "Diclofenac SR 100mg",
+    "brandNames": ["Voveran SR"],
+    "category": "Pain relief",
+    "use": "Moderate to severe pain, inflammation",
+    "packSize": "10 tablets",
+    "janAushadhiPrice": 3.35,
+    "brandedPriceRange": "₹48 – ₹55",
+    "prescriptionRequired": true,
+    "notes": "Take after food. Avoid long-term daily use without a doctor's supervision."
+  }
+]
